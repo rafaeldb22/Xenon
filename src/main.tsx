@@ -1,0 +1,223 @@
+import { useEffect, useRef, useState } from 'react'
+import { CalendarDays, ChevronRight, House, PanelLeftClose, PanelLeftOpen, PanelRight, Search, Settings2, Sparkles, Sun, X } from 'lucide-react'
+import '@fontsource/inter/400.css'
+import '@fontsource/inter/500.css'
+import '@fontsource/inter/600.css'
+import '@fontsource/inter/700.css'
+import '@fontsource/fraunces/600.css'
+import './styles.css'
+import { createRoot } from 'react-dom/client'
+import { calendarDetails, useClock } from './calendar'
+import { Dashboard } from './Dashboard'
+import { defaults, desktop, readSettings, saveSettings, themes } from './settings'
+import type { Settings } from './settings'
+
+const sections = [
+  { id: 'inicio', title: 'Inicio', icon: House, group: 'General' },
+  { id: 'hoy', title: 'Hoy', icon: Sun, group: 'General' },
+  { id: 'calendario', title: 'Calendario', icon: CalendarDays, group: 'General' },
+  { id: 'configuracion', title: 'Configuración', icon: Settings2, group: 'Sistema' },
+] as const
+
+type Page = typeof sections[number]['id']
+const currentPage = (): Page => sections.find(({ id }) => location.hash === '#' + id)?.id ?? 'inicio'
+
+function SettingsFields({ value, change }: { value: Settings; change: (value: Settings) => void }) {
+  return (
+    <div className="fields">
+      <label>Nombre <span>Opcional</span>
+        <input value={value.name} maxLength={80} autoComplete="off" onChange={event => change({ ...value, name: event.target.value })} />
+      </label>
+      <label>Tema
+        <select value={value.theme} onChange={event => change({ ...value, theme: event.target.value as Settings['theme'] })}>
+          {themes.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+        </select>
+      </label>
+      {value.theme === 'custom' && (
+        <label>Color de acento
+          <input type="color" value={value.accent} onChange={event => change({ ...value, accent: event.target.value })} />
+        </label>
+      )}
+    </div>
+  )
+}
+
+function Palette({ close }: { close: () => void }) {
+  const [query, setQuery] = useState('')
+  const dialog = useRef<HTMLDialogElement>(null)
+  useEffect(() => dialog.current?.showModal(), [])
+  const normalized = (text: string) => text.toLocaleLowerCase('es-ES').normalize('NFD').replace(/\p{Diacritic}/gu, '')
+  const results = sections.filter(({ title }) => normalized(title).includes(normalized(query.trim())))
+  return (
+    <dialog ref={dialog} className="palette" aria-label="Buscar secciones" onCancel={close}>
+      <form className="palette-search" onSubmit={event => {
+        event.preventDefault()
+        if (results[0]) {
+          location.hash = results[0].id
+          close()
+        }
+      }}>
+        <Search size={18} />
+        <input autoFocus aria-label="Filtrar secciones" placeholder="Ir a una sección…" value={query} onChange={event => setQuery(event.target.value)} />
+        <button type="button" className="icon-button" aria-label="Cerrar búsqueda" onClick={close}><X size={17} /></button>
+      </form>
+      <div className="palette-results">
+        {results.length === 0 && <p>No hay secciones que coincidan.</p>}
+        {results.map(({ id, title, icon: Icon }) => (
+          <a key={id} href={'#' + id} onClick={close}><Icon size={16} />{title}<ChevronRight size={14} /></a>
+        ))}
+      </div>
+    </dialog>
+  )
+}
+
+function App() {
+  const date = calendarDetails(useClock())
+  const [settings, setSettings] = useState<Settings | null>(null)
+  const [draft, setDraft] = useState(defaults)
+  const [page, setPage] = useState(currentPage)
+  const [palette, setPalette] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const [status, setStatus] = useState('')
+  const setup = settings?.setupDone === false
+
+  useEffect(() => {
+    readSettings().then(value => {
+      setSettings(value)
+      setDraft(value)
+    }).catch(() => setError('No se pudo leer la configuración local.'))
+  }, [])
+
+  useEffect(() => {
+    const navigate = () => {
+      setPage(currentPage())
+      setStatus('')
+    }
+    const shortcut = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && settings?.setupDone) {
+        event.preventDefault()
+        setPalette(open => !open)
+      }
+    }
+    window.addEventListener('hashchange', navigate)
+    window.addEventListener('keydown', shortcut)
+    return () => {
+      window.removeEventListener('hashchange', navigate)
+      window.removeEventListener('keydown', shortcut)
+    }
+  }, [settings?.setupDone])
+
+  async function persist(value: Settings, message = '') {
+    setSaving(true)
+    setError('')
+    setStatus('')
+    try {
+      const updated = await saveSettings(value)
+      setSettings(updated)
+      setDraft(previous => ({ ...previous, sidebarCollapsed: updated.sidebarCollapsed, assistantVisible: updated.assistantVisible, setupDone: updated.setupDone }))
+      setStatus(message)
+    } catch {
+      setError('No se pudo guardar la configuración local.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <div className="app" data-theme={settings?.theme ?? defaults.theme} style={settings?.theme === 'custom' ? { '--custom-accent': settings.accent } as React.CSSProperties : undefined}>
+      <div className={`shell ${settings?.sidebarCollapsed ? 'collapsed' : ''}`.trim()}>
+        <aside className="sidebar" aria-label="Barra lateral">
+          <div className="brand"><span className="brand-mark">Xe</span><strong>XENON</strong></div>
+          <nav aria-label="Navegación principal">
+            {['General', 'Sistema'].map(group => (
+              <div className="nav-group" key={group}>
+                <p>{group}</p>
+                {sections.filter(section => section.group === group).map(({ id, icon: Icon, title }) => (
+                  <a key={id} aria-label={title} aria-current={page === id ? 'page' : undefined} href={'#' + id} title={title}>
+                    <Icon size={16} aria-hidden="true" /><span>{title}</span>
+                  </a>
+                ))}
+              </div>
+            ))}
+          </nav>
+          <div className="sidebar-footer">
+            <div className="year">
+              <div>Progreso del año</div>
+              <progress max={date.total} value={date.day} aria-label="Progreso del año" />
+              <small>{date.percent}% · {date.remaining} días restantes</small>
+            </div>
+            <button type="button" className="icon-button" disabled={!settings || saving} aria-label={settings?.sidebarCollapsed ? 'Expandir navegación' : 'Plegar navegación'} onClick={() => settings && void persist({ ...settings, sidebarCollapsed: !settings.sidebarCollapsed })}>
+              {settings?.sidebarCollapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
+            </button>
+          </div>
+        </aside>
+
+        <div className="workspace">
+          <header className="topbar">
+            <button type="button" className="search" disabled={!settings || setup} onClick={() => setPalette(true)}><Search size={15} /> <span>Buscar en Xenon…</span><kbd>Ctrl K</kbd></button>
+            <span className="workspace-name">Mi espacio</span>
+            <button type="button" className="icon-button assistant-toggle" disabled={!settings || saving} aria-label={settings?.assistantVisible ? 'Ocultar Xenon AI' : 'Mostrar Xenon AI'} aria-pressed={settings?.assistantVisible ?? false} onClick={() => settings && void persist({ ...settings, assistantVisible: !settings.assistantVisible })}><PanelRight size={18} /></button>
+          </header>
+
+          <div className="workspace-body">
+            <main id="contenido">
+              {error && <p className="alert" role="alert">{error}</p>}
+              {status && <p className="notice" role="status">{status}</p>}
+              {!settings && !error && <p role="status">Abriendo Xenon…</p>}
+              {settings && (page === 'inicio' || page === 'hoy') && <Dashboard name={settings.name} date={date.label} week={date.week} today={page === 'hoy'} />}
+              {settings && page === 'calendario' && (
+                <><header className="page-heading"><p className="date">{date.label} · Semana {date.week}</p><h1>Calendario</h1></header>
+                  <section className="card widget"><h2><CalendarDays size={16} /> Agenda local</h2><p>La gestión de eventos está prevista para el Panel de vida.</p></section></>
+              )}
+              {settings && page === 'configuracion' && (
+                <><header className="page-heading"><h1>Configuración</h1></header>
+                  <form className="card settings-card" onSubmit={event => { event.preventDefault(); void persist(draft, 'Configuración guardada.') }}>
+                    <h2>Perfil y apariencia</h2>
+                    <SettingsFields value={draft} change={setDraft} />
+                    <button className="primary" disabled={saving}>Guardar cambios</button>
+                  </form>
+                  <section className="card widget storage"><h2>Almacenamiento</h2><p>{desktop ? 'Base de datos SQLite en este dispositivo.' : 'Vista previa web. Las preferencias se guardan en este navegador.'}</p></section></>
+              )}
+            </main>
+            {settings?.assistantVisible && (
+              <aside className="assistant" aria-label="Xenon AI">
+                <h2><Sparkles size={16} /> Xenon AI</h2>
+                <div className="assistant-status"><span /> Sin proveedor configurado</div>
+                <p>El asistente estará disponible cuando se habilite un proveedor de IA.</p>
+              </aside>
+            )}
+          </div>
+        </div>
+      </div>
+      {setup && (
+        <Setup draft={draft} change={setDraft} saving={saving} error={error} finish={value => void persist({ ...value, setupDone: true })} />
+      )}
+      {palette && <Palette close={() => setPalette(false)} />}
+    </div>
+  )
+}
+
+function Setup({ draft, change, saving, error, finish }: {
+  draft: Settings; change: (value: Settings) => void; saving: boolean; error: string; finish: (value: Settings) => void
+}) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  useEffect(() => dialog.current?.showModal(), [])
+  return (
+    <dialog ref={dialog} className="setup" aria-labelledby="setup-title" onCancel={event => event.preventDefault()}>
+      <form onSubmit={event => { event.preventDefault(); finish(draft) }}>
+        <span className="brand-mark">Xe</span>
+        <h1 id="setup-title">Te damos la bienvenida a Xenon</h1>
+        <p>Elige cómo quieres que se vea tu espacio. Puedes cambiarlo más adelante.</p>
+        <SettingsFields value={draft} change={change} />
+        {error && <p className="alert" role="alert">{error}</p>}
+        <div className="actions">
+          <button type="button" className="secondary" disabled={saving} onClick={() => { change(defaults); finish(defaults) }}>Omitir</button>
+          <button className="primary" disabled={saving}>Empezar</button>
+        </div>
+      </form>
+    </dialog>
+  )
+}
+
+createRoot(document.getElementById('root')!).render(<App />)

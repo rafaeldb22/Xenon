@@ -1,0 +1,19 @@
+{
+  "productName": "Xenon",
+  "version": "0.1.0",
+  "identifier": "app.xenon.personal",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [{ "label": "main", "title": "Xenon", "width": 1280, "height": 800, "minWidth": 390, "minHeight": 480 }],
+    "security": {
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; style-src 'self'; font-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'",
+      "capabilities": []
+    }
+  },
+  "bundle": { "active": false }
+}

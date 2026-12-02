@@ -1,0 +1,14 @@
+# Roadmap
+
+| Versión | Alcance |
+| --- | --- |
+| 0.1 | Fundamentos de escritorio, configuración inicial, temas, navegación y migraciones SQLite. |
+| 0.2 | Panel de vida. Primero, agenda local con creación, edición y eliminación de eventos que alimenten las vistas Hoy e Inicio. Después, prioridades, hábitos, objetivos, finanzas, salud, lectura, diario y personalización. |
+| 0.3 | Tareas, proyectos, calendario avanzado, universidad, concentración, bandeja de entrada y búsqueda. |
+| 0.4 | Segundo cerebro, documentos Markdown, editor, wikilinks, backlinks, grafo e indexación. |
+| 0.5 | Asistente, proveedores, enrutador, memoria, permisos y recuperación de contexto. |
+| 0.6 | Conectores autorizados, comenzando por el receptor de Oganesson. |
+| 0.7 | Automatizaciones, informes, recordatorios y estadísticas. |
+| 0.8 | Auditoría, credenciales, copia, exportación y restauración. |
+| 0.9 | Rendimiento, accesibilidad, pruebas de extremo a extremo e instalador. |
+| 1.0 | Primera versión estable de uso personal. |
