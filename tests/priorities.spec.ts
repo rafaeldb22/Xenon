@@ -1,0 +1,23 @@
+import { expect, test } from '@playwright/test'
+
+test('guarda el orden y progreso de hoy, y consulta el historial', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-01T22:30:00Z'))
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Omitir' }).click()
+  const card = page.getByRole('region', { name: 'Las 3 de hoy' })
+  await card.getByRole('textbox', { name: 'Prioridad 2', exact: true }).fill('Estudiar estructuras')
+  await card.getByRole('checkbox', { name: 'Completar prioridad 2' }).check()
+  await card.getByRole('textbox', { name: 'Prioridad 3', exact: true }).fill('Preparar el material')
+  await card.getByRole('button', { name: 'Guardar prioridades' }).click()
+  await expect(card.getByText('1 de 2 completadas')).toBeVisible()
+  await page.getByRole('link', { name: 'Hoy', exact: true }).click()
+  await expect(card.getByRole('textbox', { name: 'Prioridad 2', exact: true })).toHaveValue('Estudiar estructuras')
+  await page.clock.setFixedTime(new Date('2026-12-01T23:30:00Z'))
+  await page.reload()
+  await expect(card.getByRole('textbox', { name: 'Prioridad 2', exact: true })).toHaveValue('')
+  await card.getByLabel('Historial').fill('2026-12-01')
+  await expect(card.getByText('Estudiar estructuras')).toBeVisible()
+  await expect(card.getByText('1 de 2 completadas')).toBeVisible()
+  await card.getByRole('button', { name: 'Volver a hoy' }).click()
+  await expect(card.getByRole('textbox', { name: 'Prioridad 2', exact: true })).toHaveValue('')
+})

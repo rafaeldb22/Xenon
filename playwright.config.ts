@@ -9,6 +9,7 @@ export default defineConfig({
   },
   webServer: {
     command: 'npm run dev',
+    env: { VITE_OGANESSON_REALTIME: 'on' },
     url: 'http://127.0.0.1:1420',
   },
 })

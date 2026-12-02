@@ -1,8 +1,10 @@
-# Intercambio local con Oganesson TakeNotes
+# Oganesson TakeNotes
+
+## Intercambio local
 
 En Xenon, abre **Calendario → Intercambio con Oganesson TakeNotes**. Selecciona una fecha para exportar eventos de ese día y marca los eventos que quieras compartir. Para importar, abre un paquete JSON, revisa la previsualización y confirma la selección.
 
-Cada aplicación mantiene su propio almacenamiento. El intercambio v1 cubre eventos de agenda. La lectura y la escritura en Oganesson dependen de que implemente o documente una función compatible. No se han comprobado contra una instalación de TakeNotes.
+Cada aplicación mantiene su propio almacenamiento. El intercambio JSON cubre eventos de agenda. No se ha comprobado que TakeNotes lea esos archivos.
 
 ## Contrato JSON v1
 
@@ -36,3 +38,15 @@ El archivo es UTF-8 y admite hasta 4 MiB y 250 eventos. Los campos del ejemplo s
 - Los textos se muestran como texto plano. La importación no ejecuta su contenido. Cada lote confirmado se guarda en una transacción.
 
 La extensión del contrato para apuntes y otros módulos utilizará tipos de paquete propios cuando se defina su formato.
+
+## Vinculación en directo
+
+El diseño se ha contrastado con el repositorio de Oganesson TakeNotes en el commit `d28e0a9`. Oganesson usa Supabase Auth con correo y contraseña. Su canal actual de notas no proporciona un resumen de agenda separado. La migración de integración añade una consulta limitada y un canal privado que solo avisa de cambios. Xenon consulta los títulos y horarios del día al recibir ese aviso.
+
+1. Un administrador de Oganesson revisa y prueba [la migración](oganesson/calendar-v1.sql) en su proyecto Supabase de pruebas antes de aplicarla al proyecto real. El repositorio de Oganesson y su infraestructura real permanecen sin cambios en esta entrega.
+2. Una vez desplegada y verificada la migración, se construye Xenon con `VITE_OGANESSON_REALTIME=on`. El cliente se limita al host de Oganesson fijado en el código y en la CSP.
+3. En Xenon, abre Configuración → Oganesson TakeNotes y vincula la cuenta existente. La contraseña se envía al proveedor de identidad de Oganesson. La sesión solo permanece en memoria. Al desvincular, Xenon retira la agenda remota y cierra su sesión local.
+
+La agenda de Oganesson se muestra en Inicio, Hoy y Calendario en modo lectura. La consulta limita el acceso a eventos activos de la cuenta autenticada y excluye bóveda, notas ordinarias, archivados, cuerpos de notas y adjuntos. Los avisos del canal no contienen títulos ni horarios. El enlace no escribe cambios en Oganesson ni guarda los eventos remotos en SQLite.
+
+Playwright cubre inicio de sesión, actualización y desvinculación con un servidor simulado. Las reglas SQL se probaron en PostgreSQL local con dos cuentas de prueba. Falta una validación con Supabase Realtime y una cuenta reales tras autorizar el despliegue.

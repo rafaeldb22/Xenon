@@ -22,6 +22,13 @@
 - Pasaron once pruebas Playwright en Edge. La prueba nativa de WebView2 comprobó la carga del emblema, la migración de SQLite de v2 a v3, la importación, la procedencia, la deduplicación y la descarga de JSON.
 - El [contrato JSON](docs/OGANESSON.md) está listo para implementar o comprobar la compatibilidad con Oganesson TakeNotes. El intercambio de apuntes y la conexión directa siguen pendientes.
 
+## Prioridades, identidad y conexión en directo
+
+- Las 3 de hoy permite editar, completar y guardar tres prioridades por fecha de Madrid, muestra el progreso real y permite consultar días anteriores.
+- Xenon usa una X plana y vectorial. El logo se dibuja al aparecer. Al crear un evento se anima solo la fila nueva. Ambas transiciones respetan la reducción de movimiento.
+- Se revisó Oganesson TakeNotes en `d28e0a9`. Se implementó el cliente de Supabase Auth y un puente SQL para recibir eventos de agenda en modo lectura tras vincular una cuenta. El puente y el cliente están desactivados en el ejecutable normal a la espera de la validación externa. Consulta [la documentación de la conexión](docs/OGANESSON.md).
+- Pasaron trece pruebas Playwright con Edge, incluida la vinculación y el aviso en directo con un servidor simulado. PostgreSQL local verificó el SQL con dos cuentas aisladas. La prueba nativa de WebView2 comprobó la migración de SQLite de v3 a v4, el emblema y la persistencia de prioridades tras reiniciar.
+
 ## Siguiente tarea
 
-Implementar Las 3 de hoy. Guardar hasta tres prioridades por fecha local de Madrid, permitir editarlas y completarlas desde Inicio y Hoy y consultar el historial. Calcular el progreso diario a partir de las prioridades introducidas.
+Revisar el emblema y la animación en el ejecutable, activar el puente en el proyecto de pruebas de Oganesson cuando se autorice y verificar una cuenta real. El siguiente incremento independiente del roadmap de Xenon es Hábitos y constancia.

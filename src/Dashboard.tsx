@@ -1,7 +1,6 @@
-import { CircleCheck, Flame, Network, Wallet, Target, Moon, BookOpen, NotebookPen, ChartNoAxesCombined, Smile, Activity } from 'lucide-react'
+import { Flame, Network, Wallet, Target, Moon, BookOpen, NotebookPen, ChartNoAxesCombined, Smile, Activity } from 'lucide-react'
 
 const cards = [
-  { title: 'Las 3 de hoy', icon: CircleCheck, text: 'Todavía no hay prioridades para hoy.', slot: 'priorities' },
   { title: 'Hábitos y constancia', icon: Flame, text: 'El historial aparecerá cuando registres hábitos.', slot: 'habits' },
   { title: 'Finanzas del mes', icon: Wallet, text: 'Todavía no hay movimientos registrados.', slot: 'finance' },
   { title: 'Segundo cerebro', icon: Network, text: 'Todavía no hay notas ni conexiones.', slot: 'knowledge' },
@@ -15,7 +14,7 @@ const cards = [
   { title: 'Libros del año', icon: BookOpen, text: 'Todavía no hay libros terminados registrados.', slot: 'books' },
 ] as const
 
-export function Dashboard({ name, date, week, today, agenda }: { name: string; date: string; week: number; today: boolean; agenda: React.ReactNode }) {
+export function Dashboard({ name, date, week, today, agenda, priorities }: { name: string; date: string; week: number; today: boolean; agenda: React.ReactNode; priorities: React.ReactNode }) {
   return (
     <>
       <header className="page-heading">
@@ -25,7 +24,8 @@ export function Dashboard({ name, date, week, today, agenda }: { name: string; d
       </header>
       <div className="dashboard">
         {agenda}
-        {(today ? cards.slice(0, 1) : cards).map(({ title, icon: Icon, text, slot }) => (
+        {priorities}
+        {!today && cards.map(({ title, icon: Icon, text, slot }) => (
           <section className={`card widget ${slot}`} key={slot} aria-label={title}>
             <h2><Icon size={16} aria-hidden="true" />{title}</h2>
             <p>{text}</p>

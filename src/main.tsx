@@ -9,6 +9,10 @@ import './styles.css'
 import { createRoot } from 'react-dom/client'
 import { calendarDetails, useClock } from './calendar'
 import { Agenda } from './agenda/Agenda'
+import { useOganessonAccount } from './oganesson/connection'
+import { AccountCard } from './oganesson/AccountCard'
+import { Priorities } from './priorities/Priorities'
+import { BrandMark } from './BrandMark'
 import { Dashboard } from './Dashboard'
 import { defaults, desktop, readSettings, saveSettings, themes } from './settings'
 import type { Settings } from './settings'
@@ -73,6 +77,7 @@ function Palette({ close }: { close: () => void }) {
 }
 
 function App() {
+  const oganesson = useOganessonAccount()
   const now = useClock()
   const date = calendarDetails(now)
   const [settings, setSettings] = useState<Settings | null>(null)
@@ -130,7 +135,7 @@ function App() {
     <div className="app" data-theme={settings?.theme ?? defaults.theme} style={settings?.theme === 'custom' ? { '--custom-accent': settings.accent } as React.CSSProperties : undefined}>
       <div className={`shell ${settings?.sidebarCollapsed ? 'collapsed' : ''}`.trim()}>
         <aside className="sidebar" aria-label="Barra lateral">
-          <div className="brand"><img className="brand-mark" src="/brand/xenon.png" alt="" width={32} height={32} /><strong>XENON</strong></div>
+          <div className="brand"><BrandMark /><strong>XENON</strong></div>
           <nav aria-label="Navegación principal">
             {['General', 'Sistema'].map(group => (
               <div className="nav-group" key={group}>
@@ -167,10 +172,10 @@ function App() {
               {error && <p className="alert" role="alert">{error}</p>}
               {status && <p className="notice" role="status">{status}</p>}
               {!settings && !error && <p role="status">Abriendo Xenon…</p>}
-              {settings && (page === 'inicio' || page === 'hoy') && <Dashboard name={settings.name} date={date.label} week={date.week} today={page === 'hoy'} agenda={<Agenda today={date.local} now={now.getTime()} />} />}
+              {settings && (page === 'inicio' || page === 'hoy') && <Dashboard name={settings.name} date={date.label} week={date.week} today={page === 'hoy'} agenda={<Agenda connection={oganesson} today={date.local} now={now.getTime()} />} priorities={<Priorities today={date.local} />} />}
               {settings && page === 'calendario' && (
                 <><header className="page-heading"><p className="date">{date.label} · Semana {date.week}</p><h1>Calendario</h1></header>
-                  <Agenda today={date.local} now={now.getTime()} full /></>
+                  <Agenda connection={oganesson} today={date.local} now={now.getTime()} full /></>
               )}
               {settings && page === 'configuracion' && (
                 <><header className="page-heading"><h1>Configuración</h1></header>
@@ -179,6 +184,7 @@ function App() {
                     <SettingsFields value={draft} change={setDraft} />
                     <button className="primary" disabled={saving}>Guardar cambios</button>
                   </form>
+                  <AccountCard connection={oganesson} />
                   <section className="card widget storage"><h2>Almacenamiento</h2><p>{desktop ? 'Base de datos SQLite en este dispositivo.' : 'Vista previa web. Las preferencias se guardan en este navegador.'}</p></section></>
               )}
             </main>
@@ -208,7 +214,7 @@ function Setup({ draft, change, saving, error, finish }: {
   return (
     <dialog ref={dialog} className="setup" aria-labelledby="setup-title" onCancel={event => event.preventDefault()}>
       <form onSubmit={event => { event.preventDefault(); finish(draft) }}>
-        <img className="brand-mark" src="/brand/xenon.png" alt="" width={32} height={32} />
+        <BrandMark />
         <h1 id="setup-title">Te damos la bienvenida a Xenon</h1>
         <p>Elige cómo quieres que se vea tu espacio. Puedes cambiarlo más adelante.</p>
         <SettingsFields value={draft} change={change} />

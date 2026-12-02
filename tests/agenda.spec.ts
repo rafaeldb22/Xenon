@@ -117,5 +117,5 @@ test('intercambia solo los eventos elegidos y evita duplicados', async ({ page }
   const chunks: Buffer[] = []
   for await (const chunk of stream) chunks.push(chunk)
   expect(JSON.parse(Buffer.concat(chunks).toString('utf8'))).toEqual({ ...packet, source: 'xenon', events: [events[0]] })
-  await expect(page.locator('.brand img')).toHaveJSProperty('complete', true)
+  await expect(page.locator('.brand .brand-mark')).toBeVisible()
 })

@@ -2,7 +2,9 @@
 
 ## En desarrollo — Panel de vida
 
-- Nuevo emblema violeta de Xenon en la interfaz, el favicon y los iconos de escritorio.
+- Emblema vectorial plano con trazado de entrada y animación de alta aplicada solo al nuevo evento.
+- Las 3 de hoy guarda prioridades, progreso e historial por fecha de Madrid.
+- Cliente de cuenta y migración de agenda en directo para Oganesson, pendientes de activación en Supabase.
 - Intercambio de agenda v1 mediante JSON con selección, revisión previa y prevención de duplicados.
 
 - Agenda local con alta, edición, cancelación y borrado. Calendario permite navegar por fecha y las tarjetas de Inicio y Hoy muestran los eventos del día.

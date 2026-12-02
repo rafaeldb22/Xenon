@@ -3,6 +3,8 @@ import { CalendarDays, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { adjacentDay, formatHour, localInput, madridInstant, maxDay, minDay } from './time'
 import { colors, deleteEvent, listEvents, saveEvent } from './storage'
 import type { AgendaEvent } from './storage'
+import { LinkedCalendar } from '../oganesson/AccountCard'
+import type { OganessonConnection } from '../oganesson/connection'
 import { AgendaExchange } from './AgendaExchange'
 
 type Editor = { kind: 'new' } | { kind: 'edit' | 'delete'; event: AgendaEvent }
@@ -20,7 +22,7 @@ function eventStatus(event: AgendaEvent, now: number) {
   return minutes <= 60 ? `Empieza en ${minutes} min` : 'Próximo'
 }
 
-export function Agenda({ today, now, full = false }: { today: string; now: number; full?: boolean }) {
+export function Agenda({ today, now, full = false, connection }: { today: string; now: number; full?: boolean; connection: OganessonConnection }) {
   const [selected, setSelected] = useState('')
   const day = selected || today
   const [result, setResult] = useState<{ day: string; events: AgendaEvent[] }>()
@@ -28,6 +30,7 @@ export function Agenda({ today, now, full = false }: { today: string; now: numbe
   const [errorDay, setErrorDay] = useState('')
   const [editor, setEditor] = useState<Editor>()
   const [status, setStatus] = useState('')
+  const [animatedId, setAnimatedId] = useState('')
   const addButton = useRef<HTMLButtonElement>(null)
   const events = result?.day === day ? result.events : undefined
 
@@ -71,7 +74,7 @@ export function Agenda({ today, now, full = false }: { today: string; now: numbe
       ) : (
         <ul className="event-list">
           {events.map(event => (
-            <li className="event-item" key={event.id} data-color={event.color}>
+            <li className={event.id === animatedId ? 'event-item motion-new' : 'event-item'} key={event.id} data-color={event.color}>
               <button type="button" className="event-summary" aria-label={`Editar ${event.title}`} onClick={() => setEditor({ kind: 'edit', event })}>
                 <span className="event-time">{showTime(event.startMs, day)} – {showTime(event.endMs, day)}</span>
                 <strong>{event.title}</strong>
@@ -82,10 +85,12 @@ export function Agenda({ today, now, full = false }: { today: string; now: numbe
           ))}
         </ul>
       )}
+      {connection.account && <LinkedCalendar connection={{ ...connection, account: connection.account }} day={day} />}
       {full && <AgendaExchange key={day} day={day} events={events ?? []} onImport={() => refresh(value => value + 1)} />}
-      {editor && <EventDialog editor={editor} day={day} change={setEditor} close={() => setEditor(undefined)} done={message => {
+      {editor && <EventDialog editor={editor} day={day} change={setEditor} close={() => setEditor(undefined)} done={(message, addedId) => {
         setEditor(undefined)
         setStatus(message)
+        setAnimatedId(addedId ?? '')
         refresh(value => value + 1)
         if (editor.kind === 'delete') requestAnimationFrame(() => addButton.current?.focus())
       }} />}
@@ -94,7 +99,7 @@ export function Agenda({ today, now, full = false }: { today: string; now: numbe
 }
 
 function EventDialog({ editor, day, change, close, done }: {
-  editor: Editor; day: string; change: (value: Editor) => void; close: () => void; done: (message: string) => void
+  editor: Editor; day: string; change: (value: Editor) => void; close: () => void; done: (message: string, addedId?: string) => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [saving, setSaving] = useState(false)
@@ -137,7 +142,7 @@ function EventDialog({ editor, day, change, close, done }: {
     try {
       if (value) await saveEvent(value, Boolean(original))
       else if (original) await deleteEvent(original.id)
-      done(deleting ? 'Evento borrado.' : original ? 'Evento actualizado.' : 'Evento creado.')
+      done(deleting ? 'Evento borrado.' : original ? 'Evento actualizado.' : 'Evento creado.', original ? undefined : value?.id)
     } catch {
       setError(deleting ? 'No se pudo borrar el evento.' : 'No se pudo guardar el evento.')
     } finally {

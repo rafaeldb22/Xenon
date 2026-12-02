@@ -4,4 +4,4 @@ Xenon almacena las preferencias y la agenda localmente. SQLite guarda esos datos
 
 Se exponen comandos de preferencias y de agenda local. Rust valida la entrada y utiliza consultas parametrizadas. No se habilitan permisos de plugins ni accesos a archivos elegidos por el frontend.
 
-No se incluyen telemetría ni proveedores externos. Antes de añadir integraciones, documenta permisos, gestión de credenciales del sistema operativo, política de consentimiento y tratamiento de contenido externo como datos no confiables.
+No se incluye telemetría. El conector opcional de Oganesson está desactivado por defecto. Cuando se habilita y se autoriza una cuenta, solo se conecta al host Supabase de TakeNotes para autenticación, agenda de lectura y avisos sin contenido. Antes de añadir integraciones, documenta permisos, gestión de credenciales del sistema operativo, política de consentimiento y tratamiento de contenido externo como datos no confiables.
