@@ -14,7 +14,7 @@ fn stable_version(tag: &str) -> Result<&str, &'static str> {
 
 #[cfg(target_os = "windows")]
 fn updater_key() -> Option<&'static str> {
-    option_env!("XENON_UPDATER_PUBLIC_KEY").map(str::trim).filter(|key| !key.is_empty())
+    Some(include_str!("../updater.pub")).map(str::trim).filter(|key| !key.is_empty())
 }
 
 #[tauri::command]

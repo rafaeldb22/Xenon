@@ -1,6 +1,6 @@
 # Xenon
 
-[![Descargar Xenon para Windows](https://img.shields.io/badge/Descargar%20Xenon-Windows%20x64-7157C8?style=for-the-badge)](https://github.com/rafaeldb22/Xenon/releases/latest/download/Xenon.exe)
+[![Descargar Xenon para Windows](https://img.shields.io/badge/Descargar%20Xenon-Windows%20x64-7157C8?style=for-the-badge)](https://github.com/rafaeldb22/Xenon/releases/latest/download/Xenon-Setup.exe)
 
 Aplicación de escritorio personal y local para organizar el día, el conocimiento y los proyectos.
 

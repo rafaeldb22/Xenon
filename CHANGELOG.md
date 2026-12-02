@@ -59,3 +59,7 @@
 - Panel de vida adaptable con fecha y semana de Madrid, progreso anual calculado y tarjetas sin datos de muestra.
 - Barra lateral plegable y panel contextual de IA que indica su estado.
 - Persistencia local con SQLite en la aplicación Tauri y almacenamiento independiente para la vista web.
+
+## 0.1.3 — Instalador de Windows
+
+- Instalador NSIS con actualizaciones firmadas desde GitHub, cabecera renovada y entrada escalonada de tarjetas.
