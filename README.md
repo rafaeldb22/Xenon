@@ -46,6 +46,10 @@ El intercambio local de agenda se abre desde Calendario. Consulta [el contrato J
 
 Exporta el plan de entrenamiento como CSV en Alpha Progression. En **Salud → Entrenamiento → Importar plan de Alpha Progression**, selecciona el archivo. Asocia las columnas de sesión y ejercicio y, si están disponibles, las de plan, series, repeticiones y peso. Revisa la vista previa, asigna los días y elige cuántas semanas quieres copiar. Las sesiones se guardan en local como previstas. Puedes volver a importar el mismo plan para las mismas fechas sin duplicarlas.
 
+## Diario
+
+Abre **Diario**, elige una fecha y escribe una entrada con título opcional. **Guardar entrada** la añade al historial de este dispositivo. Los cambios pendientes se conservan durante la sesión al cambiar de fecha o sección.
+
 ## Finanzas locales
 
 Abre **Finanzas** para registrar movimientos, fijar un presupuesto mensual o por categoría y consultar el gasto acumulado. Los importes se guardan en céntimos de euro. Las devoluciones reducen el gasto neto y las transferencias propias quedan fuera del balance.

@@ -97,6 +97,12 @@
 - Xenon consulta las versiones estables de GitHub y pide confirmación para descargar. La comprobación manual se encuentra en Configuración. El actualizador de Tauri requiere una compilación con clave pública y una versión publicada con instalador firmado y manifiesto según el [procedimiento de publicación](docs/UPDATES.md).
 - Pasaron 33 pruebas Playwright en Edge. WebView2 comprobó la migración SQLite de v16 a v17, la navegación con el logo, el aviso de actualización al iniciar con una respuesta de GitHub simulada y la persistencia de las sesiones importadas y de la versión omitida.
 
+## 0.1.2 — Diario
+
+- Diario guarda una entrada por fecha de Madrid con título opcional, edición, borrado confirmado e historial paginado. Se abre desde Inicio, Hoy, la barra lateral y el buscador de secciones.
+- Los borradores se conservan en memoria al cambiar de fecha o sección. SQLite guarda las entradas cuando se pulsa Guardar. Inicio y Hoy muestran el acceso al Diario.
+- Pasaron 35 pruebas Playwright en Edge. WebView2 comprobó la migración de SQLite de v17 a v18, la conservación de prioridades existentes, la escritura, la reapertura tras reiniciar y el borrado.
+
 ## Siguiente tarea
 
-Validar el puente con un entorno Supabase de Oganesson autorizado y una cuenta real. Para automatizar gastos, comprobar la cobertura de un proveedor de información de cuentas autorizado cuando se conozca el banco. Implementar Diario y continuar con el Panel de vida.
+Incorporar rutinas reutilizables al Panel de vida. Validar el puente cuando se disponga de un entorno Supabase de Oganesson autorizado y una cuenta real. Para automatizar gastos, comprobar la cobertura de un proveedor de información de cuentas autorizado cuando se conozca el banco.

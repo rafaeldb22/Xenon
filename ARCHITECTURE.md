@@ -12,6 +12,8 @@ Los módulos iniciales son la interfaz de la aplicación, el Panel de vida, el r
 
 ## Persistencia
 
+La migración 0018 añade una entrada de Diario por fecha local. El historial consulta solo fechas y títulos, y el texto se lee al abrir la entrada en Diario. El editor conserva borradores en memoria hasta que se guardan mediante una escritura local. La vista web guarda las entradas en el navegador.
+
 La aplicación nativa utiliza Tauri 2 y SQLite incorporado mediante rusqlite. Rust administra la conexión y serializa las escrituras. La migración 0001 crea la tabla de preferencias y la 0002 incorpora la agenda, la 0003 guarda la procedencia de las importaciones la 0004 incorpora las prioridades diarias la 0005 añade los hábitos con un registro por hábito y fecha y la 0006 crea los objetivos y sus entradas, con versión de esquema en `PRAGMA user_version`. La transacción de migración toma un bloqueo inmediato y conserva los datos si algo falla. Versiones desconocidas producen un error de apertura.
 
 El frontend elige el adaptador por entorno. Tauri utiliza comandos tipados de preferencias y agenda. Los eventos se guardan como instantes UTC en milisegundos. La interfaz convierte fechas de Europe/Madrid y consulta por solapamiento con el día local. Vite usa almacenamiento de navegador separado del escritorio.

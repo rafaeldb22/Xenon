@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Activity, CalendarDays, ChevronRight, House, PanelLeftClose, PanelLeftOpen, PanelRight, Search, Settings2, Sparkles, Sun, Wallet, X } from 'lucide-react'
+import { Activity, CalendarDays, ChevronRight, House, NotebookPen, PanelLeftClose, PanelLeftOpen, PanelRight, Search, Settings2, Sparkles, Sun, Wallet, X } from 'lucide-react'
 import '@fontsource/inter/400.css'
 import '@fontsource/inter/500.css'
 import '@fontsource/inter/600.css'
@@ -19,6 +19,8 @@ import { Finance } from './finance/Finance'
 import { Goals } from './goals/Goals'
 import { Habits } from './habits/Habits'
 import { Priorities } from './priorities/Priorities'
+import { Journal } from './journal/Journal'
+import type { JournalEntry } from './journal/storage'
 import { TitleBar } from './TitleBar'
 import { UpdatePrompt, UpdateSettings, useXenonUpdates } from './updates'
 import { BrandMark } from './BrandMark'
@@ -32,6 +34,7 @@ const sections = [
   { id: 'calendario', title: 'Calendario', icon: CalendarDays, group: 'General' },
   { id: 'finanzas', title: 'Finanzas', icon: Wallet, group: 'Vida personal' },
   { id: 'salud', title: 'Salud', icon: Activity, group: 'Vida personal' },
+  { id: 'diario', title: 'Diario', icon: NotebookPen, group: 'Vida personal' },
   { id: 'configuracion', title: 'Configuración', icon: Settings2, group: 'Sistema' },
 ] as const
 
@@ -98,6 +101,10 @@ function App() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [status, setStatus] = useState('')
+  const [selectedJournalDay, setSelectedJournalDay] = useState<string>()
+  const [journalDrafts, setJournalDrafts] = useState<Record<string, JournalEntry>>({})
+  const journalDay = selectedJournalDay ?? date.local
+  const hasJournalDrafts = Object.keys(journalDrafts).length > 0
   const setup = settings?.setupDone === false
   const updates = useXenonUpdates(settings?.setupDone === true)
 
@@ -107,6 +114,13 @@ function App() {
       setDraft(value)
     }).catch(() => setError('No se pudo leer la configuración local.'))
   }, [])
+
+  useEffect(() => {
+    if (!hasJournalDrafts) return
+    const guard = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = true }
+    window.addEventListener('beforeunload', guard)
+    return () => window.removeEventListener('beforeunload', guard)
+  }, [hasJournalDrafts])
 
   useEffect(() => {
     const navigate = () => {
@@ -196,6 +210,15 @@ function App() {
               )}
               {settings && page === 'salud' && (
                 <><header className="page-heading"><h1>Salud</h1></header><div className="dashboard wellbeing-page"><Health today={date.local} full /><Workouts today={date.local} full /><MoodLog today={date.local} full /></div></>
+              )}
+              {settings && page === 'diario' && (
+                <Journal day={journalDay} today={date.local} select={setSelectedJournalDay} draft={journalDrafts[journalDay]}
+                  changeDraft={entry => setJournalDrafts(previous => {
+                    if (entry) return { ...previous, [entry.day]: entry }
+                    const next = { ...previous }
+                    delete next[journalDay]
+                    return next
+                  })} />
               )}
               {settings && page === 'configuracion' && (
                 <><header className="page-heading"><h1>Configuración</h1></header>

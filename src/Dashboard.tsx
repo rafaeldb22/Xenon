@@ -1,9 +1,9 @@
-import { Network, NotebookPen, ChartNoAxesCombined } from 'lucide-react'
+import { Network, ChartNoAxesCombined } from 'lucide-react'
+import { JournalShortcut } from './journal/Journal'
 
 const cards = [
   { title: 'Segundo cerebro', icon: Network, text: 'Todavía no hay notas ni conexiones.', slot: 'knowledge' },
   { title: 'Lo que dicen tus datos', icon: ChartNoAxesCombined, text: 'Aún no hay suficientes datos para calcular tendencias.', slot: 'insights' },
-  { title: 'Diario', icon: NotebookPen, text: 'Todavía no hay entradas.', slot: 'journal' },
 ] as const
 
 export function Dashboard({ name, date, week, today, agenda, priorities, habits, goals, finance, health, workouts, mood }: { name: string; date: string; week: number; today: boolean; agenda: React.ReactNode; priorities: React.ReactNode; habits: React.ReactNode; goals: React.ReactNode; finance: React.ReactNode; health: React.ReactNode; workouts: React.ReactNode; mood: React.ReactNode }) {
@@ -29,6 +29,7 @@ export function Dashboard({ name, date, week, today, agenda, priorities, habits,
             <p>{text}</p>
           </section>
         ))}
+        <JournalShortcut />
       </div>
     </>
   )

@@ -1,5 +1,10 @@
 # Cambios de Xenon
 
+## 0.1.2 — Diario
+
+- Diario permite guardar una entrada por fecha de Madrid, con título opcional e historial paginado.
+- Se puede abrir desde Inicio, Hoy, la barra lateral y el buscador de secciones. Los borradores se conservan al cambiar de sección durante la sesión. Inicio y Hoy muestran el acceso al Diario.
+
 ## 0.1.1 — Entrenamiento y actualizaciones
 
 - El icono Prisma y el nombre animado abren Inicio. La onda sigue al pulsarlos y respeta la preferencia del sistema de reducir movimiento.
