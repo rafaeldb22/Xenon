@@ -18,6 +18,7 @@ import { Finance } from './finance/Finance'
 import { Goals } from './goals/Goals'
 import { Habits } from './habits/Habits'
 import { Priorities } from './priorities/Priorities'
+import { TitleBar } from './TitleBar'
 import { BrandMark } from './BrandMark'
 import { Dashboard } from './Dashboard'
 import { defaults, desktop, readSettings, saveSettings, themes } from './settings'
@@ -141,9 +142,15 @@ function App() {
 
   return (
     <div className="app" data-theme={settings?.theme ?? defaults.theme} style={settings?.theme === 'custom' ? { '--custom-accent': settings.accent } as React.CSSProperties : undefined}>
+      <TitleBar actions={
+        <button type="button" className="icon-button assistant-toggle" disabled={!settings || saving} aria-label={settings?.assistantVisible ? 'Ocultar Xenon AI' : 'Mostrar Xenon AI'} aria-pressed={settings?.assistantVisible ?? false} onClick={() => settings && void persist({ ...settings, assistantVisible: !settings.assistantVisible })}><PanelRight size={18} /></button>
+      }>
+        <button type="button" className="search" aria-label="Buscar en Xenon" disabled={!settings || setup} onClick={() => setPalette(true)}>
+          <Search size={15} aria-hidden="true" /> <span>Buscar en Xenon…</span><kbd>Ctrl K</kbd>
+        </button>
+      </TitleBar>
       <div className={`shell ${settings?.sidebarCollapsed ? 'collapsed' : ''}`.trim()}>
         <aside className="sidebar" aria-label="Barra lateral">
-          <div className="brand"><BrandMark /><strong>XENON</strong></div>
           <nav aria-label="Navegación principal">
             {['General', 'Vida personal', 'Sistema'].map(group => (
               <div className="nav-group" key={group}>
@@ -169,11 +176,7 @@ function App() {
         </aside>
 
         <div className="workspace">
-          <header className="topbar">
-            <button type="button" className="search" disabled={!settings || setup} onClick={() => setPalette(true)}><Search size={15} /> <span>Buscar en Xenon…</span><kbd>Ctrl K</kbd></button>
-            <span className="workspace-name">Mi espacio</span>
-            <button type="button" className="icon-button assistant-toggle" disabled={!settings || saving} aria-label={settings?.assistantVisible ? 'Ocultar Xenon AI' : 'Mostrar Xenon AI'} aria-pressed={settings?.assistantVisible ?? false} onClick={() => settings && void persist({ ...settings, assistantVisible: !settings.assistantVisible })}><PanelRight size={18} /></button>
-          </header>
+
 
           <div className="workspace-body">
             <main id="contenido" key={page}>

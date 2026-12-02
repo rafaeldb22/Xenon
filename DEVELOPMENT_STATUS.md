@@ -69,6 +69,12 @@
 - El ánimo diario admite cinco niveles, nota y contexto opcionales, medias semanales y mensuales y calendario visual de cinco semanas. El resumen de Inicio y Hoy muestra los niveles y las medias. El texto personal se consulta desde Salud.
 - La migración 0014 añade ambos registros a SQLite. Pasaron 26 pruebas de Playwright en Edge. WebView2 comprobó la migración de v13 a v14, la conservación de los datos de Salud y la persistencia de los ejercicios y el ánimo tras reiniciar.
 
+## Barra superior de Windows
+
+- La barra fija de Xenon reúne el emblema Prisma, el buscador y el control del panel de IA. La zona libre permite mover la ventana y el doble clic alterna su tamaño. Los controles de ventana están limitados a la ventana principal de Windows.
+- El nombre sigue el patrón de onda por letras de Oganesson. Se pausa al pulsarlo y queda estático con la preferencia del sistema de reducir movimiento.
+- Pasaron 27 pruebas Playwright en Edge. WebView2 comprobó maximizar, restaurar, minimizar, cerrar, la acción del doble clic y abrir el buscador.
+
 ## Siguiente tarea
 
 Implementar Lectura y Libros del año, y continuar con Diario y el resto del Panel de vida. Quedan pendientes las rutinas reutilizables y la evolución histórica por ejercicio. Retomar la vinculación y las pruebas con Oganesson TakeNotes al final del desarrollo.

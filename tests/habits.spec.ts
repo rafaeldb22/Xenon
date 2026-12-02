@@ -37,5 +37,5 @@ test('registra hábitos desde su fecha de inicio y conserva las rachas al cambia
 
   await page.setViewportSize({ width: 390, height: 844 })
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
-  await expect.poll(() => page.locator('.brand .brand-mark').evaluate((logo: HTMLImageElement) => logo.naturalWidth)).toBeGreaterThan(0)
+  await expect.poll(() => page.locator('.topbar-brand .brand-mark').evaluate((logo: HTMLImageElement) => logo.naturalWidth)).toBeGreaterThan(0)
 })

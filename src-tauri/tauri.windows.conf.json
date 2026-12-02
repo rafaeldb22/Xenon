@@ -1,0 +1,16 @@
+{
+  "app": {
+    "windows": [{
+      "label": "main",
+      "title": "Xenon",
+      "width": 1280,
+      "height": 800,
+      "minWidth": 390,
+      "minHeight": 480,
+      "decorations": false
+    }],
+    "security": {
+      "capabilities": ["windows-titlebar"]
+    }
+  }
+}
