@@ -29,6 +29,12 @@
 - Se revisó Oganesson TakeNotes en `d28e0a9`. Se implementó el cliente de Supabase Auth y un puente SQL para recibir eventos de agenda en modo lectura tras vincular una cuenta. El puente y el cliente están desactivados en el ejecutable normal a la espera de la validación externa. Consulta [la documentación de la conexión](docs/OGANESSON.md).
 - Pasaron trece pruebas Playwright con Edge, incluida la vinculación y el aviso en directo con un servidor simulado. PostgreSQL local verificó el SQL con dos cuentas aisladas. La prueba nativa de WebView2 comprobó la migración de SQLite de v3 a v4, el emblema y la persistencia de prioridades tras reiniciar.
 
+## Emblema curvo y hábitos diarios
+
+- El emblema parte de la imagen de referencia del usuario y conserva la silueta curva y el aro. Se usa en la ventana, el favicon y los iconos de escritorio. En la interfaz aparece con un fundido breve si el sistema permite animaciones.
+- Los hábitos diarios se crean y renombran desde Inicio y Hoy. Las casillas semanales permiten confirmar o corregir días anteriores a partir de la fecha de inicio. El mapa de 20 semanas, las rachas y el cumplimiento mensual se calculan a partir de los registros.
+- La migración 0005 almacena hábitos y registros en SQLite. El adaptador de vista previa web mantiene sus propios datos. Pasaron 14 pruebas Playwright en Edge y una prueba nativa de WebView2 comprobó la carga del emblema, la migración de v4 a v5 y la persistencia de los hábitos tras reiniciar.
+
 ## Siguiente tarea
 
-Revisar el emblema y la animación en el ejecutable, activar el puente en el proyecto de pruebas de Oganesson cuando se autorice y verificar una cuenta real. El siguiente incremento independiente del roadmap de Xenon es Hábitos y constancia.
+Implementar Objetivos del año. Quedan pendientes las frecuencias semanales y personalizadas de hábitos y sus vínculos con otras métricas. Retomar la vinculación y las pruebas con Oganesson TakeNotes al final del desarrollo.

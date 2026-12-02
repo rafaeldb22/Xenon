@@ -2,6 +2,9 @@
 
 ## En desarrollo — Panel de vida
 
+- El emblema recupera el monograma curvo y el aro de la referencia con una versión mate y simplificada.
+- Hábitos diarios en Inicio y Hoy con registro semanal, historial visual de 20 semanas, rachas y cumplimiento mensual.
+
 - Emblema vectorial plano con trazado de entrada y animación de alta aplicada solo al nuevo evento.
 - Las 3 de hoy guarda prioridades, progreso e historial por fecha de Madrid.
 - Cliente de cuenta y migración de agenda en directo para Oganesson, pendientes de activación en Supabase.

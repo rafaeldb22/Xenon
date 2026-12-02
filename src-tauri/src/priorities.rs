@@ -10,7 +10,7 @@ pub struct Priority {
     completed: bool,
 }
 
-fn day_is_valid(connection: &Connection, day: &str) -> bool {
+pub(crate) fn day_is_valid(connection: &Connection, day: &str) -> bool {
     day.len() == 10
         && day >= "1970-01-01"
         && day <= "9998-12-31"

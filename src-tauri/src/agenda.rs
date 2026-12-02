@@ -80,7 +80,7 @@ fn valid_interval(start: i64, end: i64) -> bool {
     start >= MIN && end <= MAX && end > start
 }
 
-fn valid_id(id: &str) -> bool {
+pub(crate) fn valid_id(id: &str) -> bool {
     id.len() == 36 && id.bytes().enumerate().all(|(index, byte)| {
         if matches!(index, 8 | 13 | 18 | 23) { byte == b'-' } else { byte.is_ascii_hexdigit() }
     })
