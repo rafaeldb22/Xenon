@@ -1,17 +1,16 @@
-import { Network, Moon, BookOpen, NotebookPen, ChartNoAxesCombined, Smile, Activity } from 'lucide-react'
+import { Network, Moon, BookOpen, NotebookPen, ChartNoAxesCombined, Smile } from 'lucide-react'
 
 const cards = [
   { title: 'Segundo cerebro', icon: Network, text: 'Todavía no hay notas ni conexiones.', slot: 'knowledge' },
-  { title: 'Tu día en números', icon: Activity, text: 'Todavía no hay métricas registradas.', slot: 'metrics' },
   { title: 'Lo que dicen tus datos', icon: ChartNoAxesCombined, text: 'Aún no hay suficientes datos para calcular tendencias.', slot: 'insights' },
-  { title: 'Sueño y entrenamiento', icon: Moon, text: 'Todavía no hay registros de sueño o entrenamiento.', slot: 'sleep' },
+  { title: 'Entrenamiento', icon: Moon, text: 'Todavía no hay registros de entrenamiento.', slot: 'sleep' },
   { title: 'Ánimo', icon: Smile, text: 'Todavía no hay registros de ánimo.', slot: 'mood' },
   { title: 'Leyendo ahora', icon: BookOpen, text: 'Todavía no hay lecturas en curso.', slot: 'reading' },
   { title: 'Diario', icon: NotebookPen, text: 'Todavía no hay entradas.', slot: 'journal' },
   { title: 'Libros del año', icon: BookOpen, text: 'Todavía no hay libros terminados registrados.', slot: 'books' },
 ] as const
 
-export function Dashboard({ name, date, week, today, agenda, priorities, habits, goals, finance }: { name: string; date: string; week: number; today: boolean; agenda: React.ReactNode; priorities: React.ReactNode; habits: React.ReactNode; goals: React.ReactNode; finance: React.ReactNode }) {
+export function Dashboard({ name, date, week, today, agenda, priorities, habits, goals, finance, health }: { name: string; date: string; week: number; today: boolean; agenda: React.ReactNode; priorities: React.ReactNode; habits: React.ReactNode; goals: React.ReactNode; finance: React.ReactNode; health: React.ReactNode }) {
   return (
     <>
       <header className="page-heading">
@@ -23,6 +22,7 @@ export function Dashboard({ name, date, week, today, agenda, priorities, habits,
         {agenda}
         {priorities}
         {habits}
+        {health}
         {!today && goals}
         {!today && finance}
         {!today && cards.map(({ title, icon: Icon, text, slot }) => (

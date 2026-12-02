@@ -56,6 +56,13 @@
 - Finanzas permite programar cobros mensuales o anuales y pausarlos. La migración 0012 vincula un movimiento con la cuota correspondiente, conserva los movimientos anteriores e impide más de un vínculo por recurrente y mes. El gráfico incorpora las cuotas pendientes sin volver a estimar como gasto variable una cuota ya vinculada.
 - Pasaron 23 pruebas Playwright en Edge. WebView2 comprobó la carga del logotipo, la migración de v11 a v12 y un cobro vinculado después de reiniciar. Se verificó el subsistema gráfico y se extrajo el icono de ambos ejecutables.
 
+## Registro de salud
+
+- La nueva sección Salud y la tarjeta Tu día en números registran sueño, pasos y agua por fecha de Madrid. Permiten definir objetivos opcionales y ajustar el agua por vasos de tamaño configurable.
+- El historial visual cubre las últimas 14 noches hasta la fecha consultada. La media solo utiliza noches registradas y distingue registros de cero de valores ausentes.
+- La migración 0013 añade el registro y las preferencias a SQLite. La vista web conserva su almacenamiento separado. Pasaron 24 pruebas Playwright en Edge. WebView2 comprobó la actualización v12 a v13 y la persistencia de sueño, pasos y agua tras reiniciar. Se regeneró el ejecutable release de Windows.
+- El próximo icono queda pendiente de elección entre propuestas abstractas sin letras. El icono distribuido sigue siendo el del último commit de identidad.
+
 ## Siguiente tarea
 
-Implementar Salud y el resto de tarjetas del Panel de vida. Retomar la vinculación y las pruebas con Oganesson TakeNotes al final del desarrollo.
+Implementar entrenamiento y ánimo. Retomar la vinculación y las pruebas con Oganesson TakeNotes al final del desarrollo.

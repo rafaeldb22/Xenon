@@ -2,6 +2,8 @@
 
 ## En desarrollo — Panel de vida
 
+- Registro local de sueño, pasos y agua en Salud, Inicio y Hoy, con objetivos opcionales e historial de sueño de 14 noches.
+
 - Nuevo icono de Xenon de base cuadrada con esquinas redondeadas en la app y Windows.
 - Las compilaciones nativas se abren sin consola en Windows.
 - Gastos recurrentes mensuales y anuales con pausa, vínculo al movimiento real y previsión sin duplicar cobros vinculados.
