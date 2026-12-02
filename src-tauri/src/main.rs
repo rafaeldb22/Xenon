@@ -6,6 +6,7 @@ mod habits;
 mod goals;
 mod finance;
 mod health;
+mod wellbeing;
 
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior};
 use serde::{Deserialize, Serialize};
@@ -75,7 +76,7 @@ fn main() {
             connection.pragma_update(None, "foreign_keys", true)?;
             let migration = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
             let version: u32 = migration.pragma_query_value(None, "user_version", |row| row.get(0))?;
-            if version > 13 {
+            if version > 14 {
                 return Err(std::io::Error::other("Versión de base de datos no compatible").into());
             }
             if version == 0 {
@@ -117,11 +118,14 @@ fn main() {
             if version < 13 {
                 migration.execute_batch(include_str!("../migrations/0013_health.sql"))?;
             }
+            if version < 14 {
+                migration.execute_batch(include_str!("../migrations/0014_wellbeing.sql"))?;
+            }
             migration.commit()?;
             app.manage(Database(Mutex::new(connection)));
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![read_settings, save_settings, agenda::list_events, agenda::save_event, agenda::delete_event, agenda::import_events, priorities::read_priorities, priorities::save_priorities, habits::read_habits, habits::save_habit, habits::set_habit_entry, goals::read_goals, goals::save_goal, goals::record_goal_progress, goals::set_goal_milestone, finance::read_finance_month, finance::save_finance_movement, finance::delete_finance_movement, finance::set_finance_budget, finance::finance_existing_imports, finance::import_finance_rows, finance::latest_finance_import, finance::undo_finance_import, finance::set_finance_category_budget, finance::read_finance_rules, finance::save_finance_rule, finance::read_finance_recurring, finance::save_finance_recurring, health::read_health, health::save_health_day, health::adjust_health_water, health::save_health_preferences])
+        .invoke_handler(tauri::generate_handler![read_settings, save_settings, agenda::list_events, agenda::save_event, agenda::delete_event, agenda::import_events, priorities::read_priorities, priorities::save_priorities, habits::read_habits, habits::save_habit, habits::set_habit_entry, goals::read_goals, goals::save_goal, goals::record_goal_progress, goals::set_goal_milestone, finance::read_finance_month, finance::save_finance_movement, finance::delete_finance_movement, finance::set_finance_budget, finance::finance_existing_imports, finance::import_finance_rows, finance::latest_finance_import, finance::undo_finance_import, finance::set_finance_category_budget, finance::read_finance_rules, finance::save_finance_rule, finance::read_finance_recurring, finance::save_finance_recurring, health::read_health, health::save_health_day, health::adjust_health_water, health::save_health_preferences, wellbeing::read_workouts, wellbeing::save_workout, wellbeing::delete_workout, wellbeing::read_moods, wellbeing::save_mood, wellbeing::delete_mood])
         .run(tauri::generate_context!())
         .expect("No se pudo iniciar Xenon");
 }

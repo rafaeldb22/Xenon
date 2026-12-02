@@ -2,6 +2,9 @@
 
 ## En desarrollo — Panel de vida
 
+- Entrenamiento con sesiones previstas y realizadas, descanso, edición semanal y ejercicios con series, repeticiones y peso.
+- Ánimo diario de cinco niveles, con medias y calendario visual. La nota y el contexto se muestran en Salud.
+
 - Prisma es el nuevo icono de Xenon en la interfaz y en Windows.
 
 - Registro local de sueño, pasos y agua en Salud, Inicio y Hoy, con objetivos opcionales e historial de sueño de 14 noches.

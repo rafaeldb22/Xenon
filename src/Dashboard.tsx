@@ -1,16 +1,14 @@
-import { Network, Moon, BookOpen, NotebookPen, ChartNoAxesCombined, Smile } from 'lucide-react'
+import { Network, BookOpen, NotebookPen, ChartNoAxesCombined } from 'lucide-react'
 
 const cards = [
   { title: 'Segundo cerebro', icon: Network, text: 'Todavía no hay notas ni conexiones.', slot: 'knowledge' },
   { title: 'Lo que dicen tus datos', icon: ChartNoAxesCombined, text: 'Aún no hay suficientes datos para calcular tendencias.', slot: 'insights' },
-  { title: 'Entrenamiento', icon: Moon, text: 'Todavía no hay registros de entrenamiento.', slot: 'sleep' },
-  { title: 'Ánimo', icon: Smile, text: 'Todavía no hay registros de ánimo.', slot: 'mood' },
   { title: 'Leyendo ahora', icon: BookOpen, text: 'Todavía no hay lecturas en curso.', slot: 'reading' },
   { title: 'Diario', icon: NotebookPen, text: 'Todavía no hay entradas.', slot: 'journal' },
   { title: 'Libros del año', icon: BookOpen, text: 'Todavía no hay libros terminados registrados.', slot: 'books' },
 ] as const
 
-export function Dashboard({ name, date, week, today, agenda, priorities, habits, goals, finance, health }: { name: string; date: string; week: number; today: boolean; agenda: React.ReactNode; priorities: React.ReactNode; habits: React.ReactNode; goals: React.ReactNode; finance: React.ReactNode; health: React.ReactNode }) {
+export function Dashboard({ name, date, week, today, agenda, priorities, habits, goals, finance, health, workouts, mood }: { name: string; date: string; week: number; today: boolean; agenda: React.ReactNode; priorities: React.ReactNode; habits: React.ReactNode; goals: React.ReactNode; finance: React.ReactNode; health: React.ReactNode; workouts: React.ReactNode; mood: React.ReactNode }) {
   return (
     <>
       <header className="page-heading">
@@ -23,6 +21,8 @@ export function Dashboard({ name, date, week, today, agenda, priorities, habits,
         {priorities}
         {habits}
         {health}
+        {workouts}
+        {mood}
         {!today && goals}
         {!today && finance}
         {!today && cards.map(({ title, icon: Icon, text, slot }) => (

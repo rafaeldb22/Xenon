@@ -11,6 +11,8 @@ import { calendarDetails, useClock } from './calendar'
 import { Agenda } from './agenda/Agenda'
 import { useOganessonAccount } from './oganesson/connection'
 import { AccountCard } from './oganesson/AccountCard'
+import { MoodLog } from './wellbeing/MoodLog'
+import { Workouts } from './wellbeing/Workouts'
 import { Health } from './health/Health'
 import { Finance } from './finance/Finance'
 import { Goals } from './goals/Goals'
@@ -178,7 +180,7 @@ function App() {
               {error && <p className="alert" role="alert">{error}</p>}
               {status && <p className="notice" role="status">{status}</p>}
               {!settings && !error && <p role="status">Abriendo Xenon…</p>}
-              {settings && (page === 'inicio' || page === 'hoy') && <Dashboard name={settings.name} date={date.label} week={date.week} today={page === 'hoy'} agenda={<Agenda connection={oganesson} today={date.local} now={now.getTime()} />} priorities={<Priorities today={date.local} />} habits={<Habits today={date.local} />} goals={<Goals today={date.local} />} finance={<Finance today={date.local} />} health={<Health today={date.local} />} />}
+              {settings && (page === 'inicio' || page === 'hoy') && <Dashboard name={settings.name} date={date.label} week={date.week} today={page === 'hoy'} agenda={<Agenda connection={oganesson} today={date.local} now={now.getTime()} />} priorities={<Priorities today={date.local} />} habits={<Habits today={date.local} />} goals={<Goals today={date.local} />} finance={<Finance today={date.local} />} health={<Health today={date.local} />} workouts={<Workouts today={date.local} />} mood={<MoodLog today={date.local} />} />}
               {settings && page === 'calendario' && (
                 <><header className="page-heading"><p className="date">{date.label} · Semana {date.week}</p><h1>Calendario</h1></header>
                   <Agenda connection={oganesson} today={date.local} now={now.getTime()} full /></>
@@ -187,7 +189,7 @@ function App() {
                 <><header className="page-heading"><h1>Finanzas</h1></header><Finance today={date.local} full /></>
               )}
               {settings && page === 'salud' && (
-                <><header className="page-heading"><h1>Salud</h1></header><Health today={date.local} full /></>
+                <><header className="page-heading"><h1>Salud</h1></header><div className="dashboard wellbeing-page"><Health today={date.local} full /><Workouts today={date.local} full /><MoodLog today={date.local} full /></div></>
               )}
               {settings && page === 'configuracion' && (
                 <><header className="page-heading"><h1>Configuración</h1></header>

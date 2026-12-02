@@ -63,6 +63,12 @@
 - La migración 0013 añade el registro y las preferencias a SQLite. La vista web conserva su almacenamiento separado. Pasaron 24 pruebas Playwright en Edge. WebView2 comprobó la actualización v12 a v13 y la persistencia de sueño, pasos y agua tras reiniciar. Se regeneró el ejecutable release de Windows.
 - El usuario eligió Prisma, un símbolo abstracto sin letras sobre un cuadrado de esquinas redondeadas. Se aplica al icono de la interfaz y a los ejecutables de Windows.
 
+## Entrenamiento y ánimo
+
+- Salud permite crear, editar y borrar sesiones por semana, marcar descanso o realización y registrar duración y ejercicios con series, repeticiones y peso. Inicio y Hoy muestran los registros del día y el total semanal.
+- El ánimo diario admite cinco niveles, nota y contexto opcionales, medias semanales y mensuales y calendario visual de cinco semanas. El resumen de Inicio y Hoy muestra los niveles y las medias. El texto personal se consulta desde Salud.
+- La migración 0014 añade ambos registros a SQLite. Pasaron 26 pruebas de Playwright en Edge. WebView2 comprobó la migración de v13 a v14, la conservación de los datos de Salud y la persistencia de los ejercicios y el ánimo tras reiniciar.
+
 ## Siguiente tarea
 
-Implementar entrenamiento y ánimo. Retomar la vinculación y las pruebas con Oganesson TakeNotes al final del desarrollo.
+Implementar Lectura y Libros del año, y continuar con Diario y el resto del Panel de vida. Quedan pendientes las rutinas reutilizables y la evolución histórica por ejercicio. Retomar la vinculación y las pruebas con Oganesson TakeNotes al final del desarrollo.
