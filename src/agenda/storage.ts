@@ -6,7 +6,7 @@ import { dayBounds } from './time'
 export const colors = { violet: 'Violeta', green: 'Verde', blue: 'Azul', amber: 'Ámbar' } as const
 const text = (max: number) => z.string().trim().max(max).refine(value => !value.includes('\0'))
 const timestamp = z.number().int().min(-86400000).max(253402300799999)
-const eventSchema = z.object({
+export const eventSchema = z.strictObject({
   id: z.uuid(),
   title: text(120).refine(value => value.length > 0),
   startMs: timestamp,
@@ -44,4 +44,13 @@ export async function saveEvent(event: AgendaEvent, editing: boolean) {
 export async function deleteEvent(id: string) {
   if (desktop) return invoke<void>('delete_event', { id })
   writePreview(readPreview().filter(item => item.id !== id))
+}
+
+export async function importEvents(source: 'xenon' | 'oganesson-takenotes', events: AgendaEvent[]) {
+  if (desktop) return invoke<number>('import_events', { source, events })
+  const existing = readPreview()
+  const ids = new Set(existing.map(event => event.id))
+  const added = events.filter(event => !ids.has(event.id))
+  writePreview([...existing, ...added])
+  return added.length
 }

@@ -15,6 +15,13 @@
 - Animaciones de navegación, diálogos, panel lateral y controles. Se respeta `prefers-reduced-motion`.
 - Diez pruebas Playwright en Edge cubren la agenda, los cambios de hora, las animaciones y los flujos anteriores. Compilaciones TypeScript/Vite y Tauri para Windows correctas. La prueba nativa de WebView2 conservó nombre y tema al migrar una base SQLite v1 y verificó creación, persistencia tras reiniciar, edición y borrado en la base v2.
 
+## Intercambio local y emblema
+
+- Calendario permite exportar eventos seleccionados e importar paquetes JSON v1 tras revisar su contenido. La migración 0003 guarda procedencia y fecha de importación en SQLite.
+- El nuevo emblema usa la imagen de referencia en la interfaz, el favicon y los iconos de escritorio.
+- Pasaron once pruebas Playwright en Edge. La prueba nativa de WebView2 comprobó la carga del emblema, la migración de SQLite de v2 a v3, la importación, la procedencia, la deduplicación y la descarga de JSON.
+- El [contrato JSON](docs/OGANESSON.md) está listo para implementar o comprobar la compatibilidad con Oganesson TakeNotes. El intercambio de apuntes y la conexión directa siguen pendientes.
+
 ## Siguiente tarea
 
 Implementar Las 3 de hoy. Guardar hasta tres prioridades por fecha local de Madrid, permitir editarlas y completarlas desde Inicio y Hoy y consultar el historial. Calcular el progreso diario a partir de las prioridades introducidas.

@@ -3,6 +3,7 @@ import { CalendarDays, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { adjacentDay, formatHour, localInput, madridInstant, maxDay, minDay } from './time'
 import { colors, deleteEvent, listEvents, saveEvent } from './storage'
 import type { AgendaEvent } from './storage'
+import { AgendaExchange } from './AgendaExchange'
 
 type Editor = { kind: 'new' } | { kind: 'edit' | 'delete'; event: AgendaEvent }
 const shortDate = new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'short' })
@@ -81,6 +82,7 @@ export function Agenda({ today, now, full = false }: { today: string; now: numbe
           ))}
         </ul>
       )}
+      {full && <AgendaExchange key={day} day={day} events={events ?? []} onImport={() => refresh(value => value + 1)} />}
       {editor && <EventDialog editor={editor} day={day} change={setEditor} close={() => setEditor(undefined)} done={message => {
         setEditor(undefined)
         setStatus(message)

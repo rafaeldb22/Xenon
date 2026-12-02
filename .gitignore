@@ -13,3 +13,4 @@ backups/
 *.log
 .toolchain/
 src-tauri/gen/
+xenon-agenda-*.json

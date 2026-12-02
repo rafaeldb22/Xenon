@@ -130,7 +130,7 @@ function App() {
     <div className="app" data-theme={settings?.theme ?? defaults.theme} style={settings?.theme === 'custom' ? { '--custom-accent': settings.accent } as React.CSSProperties : undefined}>
       <div className={`shell ${settings?.sidebarCollapsed ? 'collapsed' : ''}`.trim()}>
         <aside className="sidebar" aria-label="Barra lateral">
-          <div className="brand"><span className="brand-mark">Xe</span><strong>XENON</strong></div>
+          <div className="brand"><img className="brand-mark" src="/brand/xenon.png" alt="" width={32} height={32} /><strong>XENON</strong></div>
           <nav aria-label="Navegación principal">
             {['General', 'Sistema'].map(group => (
               <div className="nav-group" key={group}>
@@ -208,7 +208,7 @@ function Setup({ draft, change, saving, error, finish }: {
   return (
     <dialog ref={dialog} className="setup" aria-labelledby="setup-title" onCancel={event => event.preventDefault()}>
       <form onSubmit={event => { event.preventDefault(); finish(draft) }}>
-        <span className="brand-mark">Xe</span>
+        <img className="brand-mark" src="/brand/xenon.png" alt="" width={32} height={32} />
         <h1 id="setup-title">Te damos la bienvenida a Xenon</h1>
         <p>Elige cómo quieres que se vea tu espacio. Puedes cambiarlo más adelante.</p>
         <SettingsFields value={draft} change={change} />

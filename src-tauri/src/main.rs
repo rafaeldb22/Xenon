@@ -70,7 +70,7 @@ fn main() {
             connection.pragma_update(None, "foreign_keys", true)?;
             let migration = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
             let version: u32 = migration.pragma_query_value(None, "user_version", |row| row.get(0))?;
-            if version > 2 {
+            if version > 3 {
                 return Err(std::io::Error::other("Versión de base de datos no compatible").into());
             }
             if version == 0 {
@@ -79,11 +79,14 @@ fn main() {
             if version < 2 {
                 migration.execute_batch(include_str!("../migrations/0002_agenda.sql"))?;
             }
+            if version < 3 {
+                migration.execute_batch(include_str!("../migrations/0003_agenda_exchange.sql"))?;
+            }
             migration.commit()?;
             app.manage(Database(Mutex::new(connection)));
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![read_settings, save_settings, agenda::list_events, agenda::save_event, agenda::delete_event])
+        .invoke_handler(tauri::generate_handler![read_settings, save_settings, agenda::list_events, agenda::save_event, agenda::delete_event, agenda::import_events])
         .run(tauri::generate_context!())
         .expect("No se pudo iniciar Xenon");
 }

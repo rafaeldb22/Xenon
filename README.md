@@ -33,3 +33,7 @@ npm test
 ```
 
 También se puede usar Edge instalado asignando `$env:XENON_BROWSER_CHANNEL = 'msedge'` antes de ejecutar Playwright.
+
+## Oganesson TakeNotes
+
+El intercambio local de agenda se abre desde Calendario. Consulta [el contrato JSON](docs/OGANESSON.md) para conectar la otra aplicación.

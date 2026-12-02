@@ -80,3 +80,42 @@ test('aplica las animaciones de interfaz y respeta la reducción de movimiento',
   await expect(page.getByRole('dialog')).toHaveCSS('animation-name', 'none')
   await expect(page.locator('.shell')).toHaveCSS('transition-duration', '0s')
 })
+
+test('intercambia solo los eventos elegidos y evita duplicados', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-02T08:30:00Z'))
+  await page.goto('/#calendario')
+  await page.getByRole('button', { name: 'Omitir' }).click()
+  await page.getByText('Intercambio con Oganesson TakeNotes', { exact: true }).click()
+  const file = page.getByLabel('Archivo de intercambio')
+  const download = page.getByRole('button', { name: 'Descargar JSON' })
+  const events = [
+    { id: '84ecefe6-77c7-41e7-a679-ff56d11015aa', title: 'Evento elegido', startMs: Date.parse('2026-12-02T08:00:00Z'), endMs: Date.parse('2026-12-02T09:00:00Z'), category: '', color: 'violet', location: '', description: '', cancelled: false },
+    { id: 'e6d83004-fa16-46ae-ba83-72d767da55ee', title: 'Evento sin permiso', startMs: Date.parse('2026-12-02T09:00:00Z'), endMs: Date.parse('2026-12-02T10:00:00Z'), category: '', color: 'green', location: '', description: '', cancelled: false },
+  ]
+  const packet = { format: 'xenon-exchange', version: 1, kind: 'agenda', source: 'oganesson-takenotes', events }
+  const upload = (body: unknown) => file.setInputFiles({
+    name: 'agenda-de-prueba.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(body)),
+  })
+  await upload({ ...packet, version: 2 })
+  await expect(page.getByRole('alert')).toContainText('no es un paquete')
+  await upload(packet)
+  await expect(page.getByRole('button', { name: 'Editar Evento elegido' })).toHaveCount(0)
+  await page.getByRole('checkbox', { name: /Evento sin permiso/ }).uncheck()
+  await page.getByRole('button', { name: 'Importar selección (1)' }).click()
+  await expect(page.getByText('Importados: 1. Ya existentes: 0.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Editar Evento elegido' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Editar Evento sin permiso' })).toHaveCount(0)
+  await upload({ ...packet, events: [{ ...events[0], title: 'Cambio externo' }] })
+  await page.getByRole('button', { name: 'Importar selección (1)' }).click()
+  await expect(page.getByText('Importados: 0. Ya existentes: 1.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Editar Evento elegido' })).toBeVisible()
+  await expect(download).toBeDisabled()
+  await page.getByRole('region', { name: 'Exportar eventos' }).getByRole('checkbox', { name: /Evento elegido/ }).check()
+  const [exported] = await Promise.all([page.waitForEvent('download'), download.click()])
+  expect(exported.suggestedFilename()).toBe('xenon-agenda-2026-12-02.json')
+  const stream = await exported.createReadStream()
+  const chunks: Buffer[] = []
+  for await (const chunk of stream) chunks.push(chunk)
+  expect(JSON.parse(Buffer.concat(chunks).toString('utf8'))).toEqual({ ...packet, source: 'xenon', events: [events[0]] })
+  await expect(page.locator('.brand img')).toHaveJSProperty('complete', true)
+})
