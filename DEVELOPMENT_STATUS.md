@@ -41,6 +41,14 @@
 - Inicio permite crear y editar objetivos numéricos, acumulativos, porcentuales, binarios y de ahorro. Se registra cada cambio, se puede consultar el historial y los tipos compatibles admiten una marca de ritmo lineal.
 - La migración 0006 crea las tablas de objetivos e historial. Los cálculos de ahorro se guardan en céntimos enteros y el adaptador web conserva sus propios datos. Pasaron 16 pruebas Playwright en Edge. WebView2 comprobó la carga del emblema, la migración de v5 a v6 y la persistencia exacta de dos aportaciones de ahorro tras reiniciar.
 
+## Hitos y finanzas locales
+
+- Los objetivos por hitos se crean con una lista de hasta 20 pasos. Marcar o reabrir un hito actualiza el progreso y añade una entrada al historial en la misma transacción.
+- Finanzas tiene su propia sección y un resumen mensual en Inicio. Registra el concepto, la fecha, la categoría, la cuenta y las observaciones para gastos, ingresos, devoluciones y transferencias propias. Los presupuestos mensuales y por categoría avisan al superar el límite.
+- El gráfico separa el gasto observado de la estimación de cierre. La proyección se muestra a partir del séptimo día del mes cuando hay gastos observados. Se puede consultar el gasto neto del mes anterior cuando existen registros.
+- La importación CSV es local e incluye mapeo de columnas, vista previa, revisión de errores, deduplicación y reversión del último lote. Deshacer conserva los movimientos editados. La exportación descarga el mes y evita interpretar textos como fórmulas. Las reglas persistentes aplican la coincidencia más larga al concepto cuando el CSV carece de categoría, y la vista previa permite cambiar la sugerencia.
+- Las migraciones 0007 a 0011 preservan los objetivos existentes y los movimientos previos. Pasaron 22 pruebas de Playwright en Edge. WebView2 comprobó la actualización desde v6 conservando los objetivos existentes, la persistencia de hitos y movimientos después de reiniciar, los lotes CSV y los límites y reglas de categoría. Consulta en README el formato y los límites del CSV.
+
 ## Siguiente tarea
 
-Añadir objetivos por hitos y continuar con Finanzas personales. Quedan pendientes las frecuencias semanales y personalizadas de hábitos y sus vínculos con otras métricas. Retomar la vinculación y las pruebas con Oganesson TakeNotes al final del desarrollo.
+Añadir gastos recurrentes y sus efectos en la previsión. Después, implementar Salud y el resto de tarjetas del Panel de vida. Retomar la vinculación y las pruebas con Oganesson TakeNotes al final del desarrollo.

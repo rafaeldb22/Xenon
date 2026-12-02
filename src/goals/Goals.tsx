@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { History, Pencil, Plus, Target } from 'lucide-react'
 import { maxDay, minDay } from '../agenda/time'
-import { kinds, readGoals, recordProgress, saveGoal, usesIncrement } from './storage'
+import { kinds, readGoals, recordProgress, saveGoal, setMilestone, usesIncrement } from './storage'
 import type { Goal, GoalHistory } from './storage'
 
 const number = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 })
@@ -9,6 +9,7 @@ const euro = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR'
 const date = new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium', timeZone: 'UTC' })
 const formatDay = (day: string) => date.format(new Date(day + 'T00:00Z'))
 const quantity = (value: number, goal: Goal) => {
+  if (goal.kind === 'milestones') return number.format(value / 100) + (value === 100 ? ' hito' : ' hitos')
   if (goal.kind === 'savings') return euro.format(value / 100)
   if (goal.kind === 'percentage') return number.format(value / 100) + '%'
   return number.format(value / 100) + (goal.unit ? ' ' + goal.unit : '')
@@ -116,7 +117,17 @@ export function Goals({ today }: { today: string }) {
                 </div>
                 {projected !== undefined && <small>Previsto hoy: {quantity(projected, goal)}</small>}
                 {today >= goal.startDay && (
-                  goal.kind === 'binary' ? (
+                  goal.kind === 'milestones' ? (
+                    <ul className="goal-milestones">
+                      {goal.milestones.map((milestone, index) => <li key={index}><label>
+                        <input type="checkbox" checked={milestone.done} disabled={busy || !!editor} onChange={event => {
+                          const done = event.target.checked
+                          void mutate(() => setMilestone(goal.id, index, today, done), () => {})
+                        }} />
+                        {milestone.title}
+                      </label></li>)}
+                    </ul>
+                  ) : goal.kind === 'binary' ? (
                     <button className="secondary" type="button" disabled={busy || !!editor} onClick={() =>
                       void mutate(() => recordProgress(goal.id, today, current ? 0 : 100), () => {})
                     }>{current ? 'Marcar como pendiente' : 'Marcar como completado'}</button>
@@ -161,7 +172,7 @@ function GoalForm({ goal, today, busy, save, cancel }: {
   goal?: Goal; today: string; busy: boolean; save: (goal: () => Goal) => void; cancel: () => void
 }) {
   const [kind, setKind] = useState<Goal['kind']>(goal?.kind ?? 'numeric')
-  const fixed = kind === 'binary' || kind === 'percentage'
+  const fixed = kind === 'binary' || kind === 'percentage' || kind === 'milestones'
   const year = today.slice(0, 4)
   return (
     <form className="habit-editor goal-editor" onSubmit={event => {
@@ -169,7 +180,13 @@ function GoalForm({ goal, today, busy, save, cancel }: {
       const fields = new FormData(event.currentTarget)
       const get = (name: string) => String(fields.get(name) ?? '').trim()
       save(() => {
-        const target = kind === 'binary' ? 100 : kind === 'percentage' ? 10_000 : parseAmount(get('target'))
+        const milestones = kind !== 'milestones' ? [] : goal?.milestones ?? get('milestones')
+          .split(/\r?\n/).map(title => title.trim()).filter(Boolean).map(title => ({ title, done: false }))
+        if (kind === 'milestones' && (!milestones.length || milestones.length > 20 || milestones.some(item => item.title.length > 100))) {
+          throw new Error('Introduce entre 1 y 20 hitos, con un máximo de 100 caracteres por hito.')
+        }
+        const target = kind === 'milestones' ? milestones.length * 100
+          : kind === 'binary' ? 100 : kind === 'percentage' ? 10_000 : parseAmount(get('target'))
         const startDay = get('start')
         const endDay = get('end')
         if (!get('title')) throw new Error('Introduce un título.')
@@ -178,7 +195,7 @@ function GoalForm({ goal, today, busy, save, cancel }: {
         return {
           id: goal?.id ?? crypto.randomUUID(), title: get('title'), category: get('category'), kind,
           unit: fixed || kind === 'savings' ? '' : get('unit'), target, startDay, endDay,
-          linear: kind !== 'binary' && fields.has('linear'),
+          linear: kind !== 'binary' && kind !== 'milestones' && fields.has('linear'), milestones,
         }
       })
     }}>
@@ -190,6 +207,7 @@ function GoalForm({ goal, today, busy, save, cancel }: {
           </select></label>
           <label>Categoría<input name="category" maxLength={60} defaultValue={goal?.category} /></label>
         </div>
+        {kind === 'milestones' && !goal && <label>Hitos, uno por línea<textarea name="milestones" rows={4} maxLength={2020} required /></label>}
         {!fixed && <div className="event-dates">
           <label>{kind === 'savings' ? 'Meta en euros' : 'Meta'}<input name="target" required inputMode="decimal" maxLength={15} defaultValue={goal ? String(goal.target / 100) : ''} /></label>
           {kind !== 'savings' && <label>Unidad<input name="unit" maxLength={30} defaultValue={goal?.unit} /></label>}
@@ -198,7 +216,7 @@ function GoalForm({ goal, today, busy, save, cancel }: {
           <label>Fecha de inicio<input type="date" name="start" min={minDay} max={maxDay} required defaultValue={goal?.startDay ?? year + '-01-01'} /></label>
           <label>Fecha límite<input type="date" name="end" min={minDay} max={maxDay} required defaultValue={goal?.endDay ?? year + '-12-31'} /></label>
         </div>
-        {kind !== 'binary' && <label className="goal-linear"><input name="linear" type="checkbox" defaultChecked={goal?.linear ?? false} /> Comparar con un ritmo lineal</label>}
+        {kind !== 'binary' && kind !== 'milestones' && <label className="goal-linear"><input name="linear" type="checkbox" defaultChecked={goal?.linear ?? false} /> Comparar con un ritmo lineal</label>}
       </fieldset>
       <div className="actions">
         <button type="button" className="secondary" disabled={busy} onClick={cancel}>Cancelar</button>

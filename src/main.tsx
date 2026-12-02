@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CalendarDays, ChevronRight, House, PanelLeftClose, PanelLeftOpen, PanelRight, Search, Settings2, Sparkles, Sun, X } from 'lucide-react'
+import { CalendarDays, ChevronRight, House, PanelLeftClose, PanelLeftOpen, PanelRight, Search, Settings2, Sparkles, Sun, Wallet, X } from 'lucide-react'
 import '@fontsource/inter/400.css'
 import '@fontsource/inter/500.css'
 import '@fontsource/inter/600.css'
@@ -11,6 +11,7 @@ import { calendarDetails, useClock } from './calendar'
 import { Agenda } from './agenda/Agenda'
 import { useOganessonAccount } from './oganesson/connection'
 import { AccountCard } from './oganesson/AccountCard'
+import { Finance } from './finance/Finance'
 import { Goals } from './goals/Goals'
 import { Habits } from './habits/Habits'
 import { Priorities } from './priorities/Priorities'
@@ -23,6 +24,7 @@ const sections = [
   { id: 'inicio', title: 'Inicio', icon: House, group: 'General' },
   { id: 'hoy', title: 'Hoy', icon: Sun, group: 'General' },
   { id: 'calendario', title: 'Calendario', icon: CalendarDays, group: 'General' },
+  { id: 'finanzas', title: 'Finanzas', icon: Wallet, group: 'Vida personal' },
   { id: 'configuracion', title: 'Configuración', icon: Settings2, group: 'Sistema' },
 ] as const
 
@@ -139,7 +141,7 @@ function App() {
         <aside className="sidebar" aria-label="Barra lateral">
           <div className="brand"><BrandMark /><strong>XENON</strong></div>
           <nav aria-label="Navegación principal">
-            {['General', 'Sistema'].map(group => (
+            {['General', 'Vida personal', 'Sistema'].map(group => (
               <div className="nav-group" key={group}>
                 <p>{group}</p>
                 {sections.filter(section => section.group === group).map(({ id, icon: Icon, title }) => (
@@ -174,10 +176,13 @@ function App() {
               {error && <p className="alert" role="alert">{error}</p>}
               {status && <p className="notice" role="status">{status}</p>}
               {!settings && !error && <p role="status">Abriendo Xenon…</p>}
-              {settings && (page === 'inicio' || page === 'hoy') && <Dashboard name={settings.name} date={date.label} week={date.week} today={page === 'hoy'} agenda={<Agenda connection={oganesson} today={date.local} now={now.getTime()} />} priorities={<Priorities today={date.local} />} habits={<Habits today={date.local} />} goals={<Goals today={date.local} />} />}
+              {settings && (page === 'inicio' || page === 'hoy') && <Dashboard name={settings.name} date={date.label} week={date.week} today={page === 'hoy'} agenda={<Agenda connection={oganesson} today={date.local} now={now.getTime()} />} priorities={<Priorities today={date.local} />} habits={<Habits today={date.local} />} goals={<Goals today={date.local} />} finance={<Finance today={date.local} />} />}
               {settings && page === 'calendario' && (
                 <><header className="page-heading"><p className="date">{date.label} · Semana {date.week}</p><h1>Calendario</h1></header>
                   <Agenda connection={oganesson} today={date.local} now={now.getTime()} full /></>
+              )}
+              {settings && page === 'finanzas' && (
+                <><header className="page-heading"><h1>Finanzas</h1></header><Finance today={date.local} full /></>
               )}
               {settings && page === 'configuracion' && (
                 <><header className="page-heading"><h1>Configuración</h1></header>

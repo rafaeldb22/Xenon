@@ -37,3 +37,13 @@ También se puede usar Edge instalado asignando `$env:XENON_BROWSER_CHANNEL = 'm
 ## Oganesson TakeNotes
 
 El intercambio local de agenda se abre desde Calendario. Consulta [el contrato JSON](docs/OGANESSON.md) para conectar la otra aplicación.
+
+## Finanzas locales
+
+Abre **Finanzas** para registrar movimientos, fijar un presupuesto mensual o por categoría y consultar el gasto acumulado. Los importes se guardan en céntimos de euro. Las devoluciones reducen el gasto neto y las transferencias propias quedan fuera del balance.
+
+En **Importar extracto CSV** puedes asociar columnas y revisar los movimientos antes de confirmarlos. Se admiten archivos UTF-8 o Windows-1252 de hasta 2 MiB y 2.000 movimientos, encabezados, delimitadores de coma, punto y coma o tabulación, fechas ISO o día/mes/año e importes con coma decimal. Sin columna de tipo, los importes negativos se interpretan como gastos y los positivos como ingresos. Para distinguir devoluciones y transferencias utiliza una columna de tipo.
+
+La deduplicación usa el identificador de tu extracto y su cuenta, o los campos visibles cuando falta el identificador. Los movimientos ya introducidos manualmente se revisan aparte. Deshacer el último lote retira sus movimientos sin editar y conserva los que modificaste. La exportación CSV contiene los movimientos del mes seleccionado.
+
+En **Reglas de categorización** puedes asociar parte del concepto a una categoría. Si coinciden varias reglas, Xenon usa la más específica por longitud. Las categorías explícitas del archivo tienen prioridad y todas se pueden revisar antes de importar.

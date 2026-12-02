@@ -1,7 +1,6 @@
-import { Network, Wallet, Moon, BookOpen, NotebookPen, ChartNoAxesCombined, Smile, Activity } from 'lucide-react'
+import { Network, Moon, BookOpen, NotebookPen, ChartNoAxesCombined, Smile, Activity } from 'lucide-react'
 
 const cards = [
-  { title: 'Finanzas del mes', icon: Wallet, text: 'Todavía no hay movimientos registrados.', slot: 'finance' },
   { title: 'Segundo cerebro', icon: Network, text: 'Todavía no hay notas ni conexiones.', slot: 'knowledge' },
   { title: 'Tu día en números', icon: Activity, text: 'Todavía no hay métricas registradas.', slot: 'metrics' },
   { title: 'Lo que dicen tus datos', icon: ChartNoAxesCombined, text: 'Aún no hay suficientes datos para calcular tendencias.', slot: 'insights' },
@@ -12,7 +11,7 @@ const cards = [
   { title: 'Libros del año', icon: BookOpen, text: 'Todavía no hay libros terminados registrados.', slot: 'books' },
 ] as const
 
-export function Dashboard({ name, date, week, today, agenda, priorities, habits, goals }: { name: string; date: string; week: number; today: boolean; agenda: React.ReactNode; priorities: React.ReactNode; habits: React.ReactNode; goals: React.ReactNode }) {
+export function Dashboard({ name, date, week, today, agenda, priorities, habits, goals, finance }: { name: string; date: string; week: number; today: boolean; agenda: React.ReactNode; priorities: React.ReactNode; habits: React.ReactNode; goals: React.ReactNode; finance: React.ReactNode }) {
   return (
     <>
       <header className="page-heading">
@@ -25,6 +24,7 @@ export function Dashboard({ name, date, week, today, agenda, priorities, habits,
         {priorities}
         {habits}
         {!today && goals}
+        {!today && finance}
         {!today && cards.map(({ title, icon: Icon, text, slot }) => (
           <section className={`card widget ${slot}`} key={slot} aria-label={title}>
             <h2><Icon size={16} aria-hidden="true" />{title}</h2>

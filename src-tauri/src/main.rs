@@ -4,6 +4,7 @@ mod agenda;
 mod priorities;
 mod habits;
 mod goals;
+mod finance;
 
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior};
 use serde::{Deserialize, Serialize};
@@ -73,7 +74,7 @@ fn main() {
             connection.pragma_update(None, "foreign_keys", true)?;
             let migration = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
             let version: u32 = migration.pragma_query_value(None, "user_version", |row| row.get(0))?;
-            if version > 6 {
+            if version > 11 {
                 return Err(std::io::Error::other("Versión de base de datos no compatible").into());
             }
             if version == 0 {
@@ -94,11 +95,26 @@ fn main() {
             if version < 6 {
                 migration.execute_batch(include_str!("../migrations/0006_goals.sql"))?;
             }
+            if version < 7 {
+                migration.execute_batch(include_str!("../migrations/0007_milestones.sql"))?;
+            }
+            if version < 8 {
+                migration.execute_batch(include_str!("../migrations/0008_finance.sql"))?;
+            }
+            if version < 9 {
+                migration.execute_batch(include_str!("../migrations/0009_finance_csv.sql"))?;
+            }
+            if version < 10 {
+                migration.execute_batch(include_str!("../migrations/0010_category_budgets.sql"))?;
+            }
+            if version < 11 {
+                migration.execute_batch(include_str!("../migrations/0011_category_rules.sql"))?;
+            }
             migration.commit()?;
             app.manage(Database(Mutex::new(connection)));
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![read_settings, save_settings, agenda::list_events, agenda::save_event, agenda::delete_event, agenda::import_events, priorities::read_priorities, priorities::save_priorities, habits::read_habits, habits::save_habit, habits::set_habit_entry, goals::read_goals, goals::save_goal, goals::record_goal_progress])
+        .invoke_handler(tauri::generate_handler![read_settings, save_settings, agenda::list_events, agenda::save_event, agenda::delete_event, agenda::import_events, priorities::read_priorities, priorities::save_priorities, habits::read_habits, habits::save_habit, habits::set_habit_entry, goals::read_goals, goals::save_goal, goals::record_goal_progress, goals::set_goal_milestone, finance::read_finance_month, finance::save_finance_movement, finance::delete_finance_movement, finance::set_finance_budget, finance::finance_existing_imports, finance::import_finance_rows, finance::latest_finance_import, finance::undo_finance_import, finance::set_finance_category_budget, finance::read_finance_rules, finance::save_finance_rule])
         .run(tauri::generate_context!())
         .expect("No se pudo iniciar Xenon");
 }
