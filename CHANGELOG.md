@@ -2,6 +2,11 @@
 
 ## En desarrollo — Panel de vida
 
+- Calendario con vistas de año, mes y semana, horas visuales y agenda del día. La consulta de Oganesson abarca el periodo visible tras vincular una cuenta y desplegar el puente.
+- Transiciones al navegar por el calendario, aparición animada de eventos y respuesta visual de los controles.
+- Los perfiles CSV guardan asignaciones de columnas por formato sin guardar el extracto.
+- Lectura y Libros del año salen de la interfaz y del código activo. SQLite conserva las tablas que se usaban para esos registros.
+
 - Lectura y Libros del año con seguimiento de páginas, sesiones, notas, valoraciones, meta anual y estantería en Inicio.
 
 - Barra superior compacta con controles de ventana en Windows y una onda que recorre el nombre Xenon. La animación se puede pausar y respeta la reducción de movimiento.

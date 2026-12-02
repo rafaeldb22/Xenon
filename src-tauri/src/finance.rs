@@ -365,3 +365,29 @@ pub fn save_finance_recurring(database: State<'_, Database>, mut recurring: Recu
     if changed == 0 { return Err("El gasto recurrente ya no existe"); }
     Ok(())
 }
+
+#[tauri::command]
+pub fn read_finance_csv_mapping(database: State<'_, Database>, signature: String) -> Result<Option<Vec<i64>>, &'static str> {
+    if !valid_fingerprint(&signature) { return Err("Formato CSV no válido"); }
+    let connection = database.0.lock().map_err(|_| FAILURE)?;
+    let value: Option<String> = connection.query_row(
+        "SELECT columns_json FROM finance_csv_mappings WHERE signature = ?1", [&signature], |row| row.get(0),
+    ).optional().map_err(|_| FAILURE)?;
+    value.map(|item| serde_json::from_str(&item).map_err(|_| FAILURE)).transpose()
+}
+
+#[tauri::command]
+pub fn save_finance_csv_mapping(database: State<'_, Database>, signature: String, columns: [i64; 8]) -> Result<(), &'static str> {
+    if !valid_fingerprint(&signature) || columns.iter().any(|column| !(-1..100).contains(column))
+        || columns[..3].iter().any(|column| *column < 0)
+        || columns[0] == columns[1] || columns[0] == columns[2] || columns[1] == columns[2]
+    { return Err("Asocia columnas distintas para fecha, concepto e importe"); }
+    let connection = database.0.lock().map_err(|_| FAILURE)?;
+    let json = serde_json::to_string(&columns).map_err(|_| FAILURE)?;
+    connection.execute(
+        "INSERT INTO finance_csv_mappings (signature, columns_json) VALUES (?1, ?2)
+         ON CONFLICT(signature) DO UPDATE SET columns_json = excluded.columns_json",
+        params![signature, json],
+    ).map_err(|_| FAILURE)?;
+    Ok(())
+}

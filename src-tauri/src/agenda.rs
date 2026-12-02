@@ -63,7 +63,7 @@ fn from_row(row: &Row<'_>) -> rusqlite::Result<Event> {
 
 #[tauri::command]
 pub fn list_events(database: State<'_, Database>, start_ms: i64, end_ms: i64) -> Result<Vec<Event>, &'static str> {
-    if !valid_interval(start_ms, end_ms) || end_ms - start_ms > 26 * 3_600_000 {
+    if !valid_interval(start_ms, end_ms) || end_ms - start_ms > 43 * 86_400_000 {
         return Err("Intervalo no válido");
     }
     let connection = database.0.lock().map_err(|_| "SQLite no disponible")?;

@@ -6,7 +6,7 @@ const cards = [
   { title: 'Diario', icon: NotebookPen, text: 'Todavía no hay entradas.', slot: 'journal' },
 ] as const
 
-export function Dashboard({ name, date, week, today, agenda, priorities, habits, goals, finance, health, workouts, mood, reading }: { name: string; date: string; week: number; today: boolean; agenda: React.ReactNode; priorities: React.ReactNode; habits: React.ReactNode; goals: React.ReactNode; finance: React.ReactNode; health: React.ReactNode; workouts: React.ReactNode; mood: React.ReactNode; reading: React.ReactNode }) {
+export function Dashboard({ name, date, week, today, agenda, priorities, habits, goals, finance, health, workouts, mood }: { name: string; date: string; week: number; today: boolean; agenda: React.ReactNode; priorities: React.ReactNode; habits: React.ReactNode; goals: React.ReactNode; finance: React.ReactNode; health: React.ReactNode; workouts: React.ReactNode; mood: React.ReactNode }) {
   return (
     <>
       <header className="page-heading">
@@ -23,7 +23,6 @@ export function Dashboard({ name, date, week, today, agenda, priorities, habits,
         {mood}
         {!today && goals}
         {!today && finance}
-        {!today && reading}
         {!today && cards.map(({ title, icon: Icon, text, slot }) => (
           <section className={`card widget ${slot}`} key={slot} aria-label={title}>
             <h2><Icon size={16} aria-hidden="true" />{title}</h2>

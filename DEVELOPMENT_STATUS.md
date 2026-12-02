@@ -81,6 +81,15 @@
 - Inicio permite registrar el avance y actualiza la estantería al completar un libro. Lectura permite consultar años anteriores. El ritmo se calcula cuando existen sesiones en fechas distintas. Las páginas anuales corresponden a sesiones registradas.
 - La migración 0015 añade libros, sesiones y meta anual a SQLite. Pasaron 28 pruebas Playwright en Edge. WebView2 comprobó la actualización v14 a v15 y la persistencia de la meta, la sesión y la estantería después de reiniciar.
 
+## Vista de calendario y preparación de Oganesson
+
+- El calendario de Xenon adopta la estructura de año, mes, semana y detalle del día de TakeNotes. Admite crear eventos locales pulsando una hora y ver en las cuadrículas los títulos y horarios que entrega el puente de Oganesson.
+- En escritorio se puede preparar la vinculación con la cuenta de Oganesson. Las credenciales se envían a su proveedor de identidad y la sesión queda en memoria. El puente requiere despliegue en Supabase. Una comprobación anónima devolvió HTTP 404 para el RPC. El flujo se verificó con un servidor simulado y el SQL en PostgreSQL local.
+- Las transiciones del calendario distinguen la dirección al navegar, animan la aparición de eventos y respetan la preferencia del sistema de reducir movimiento.
+- Se retiró la funcionalidad de Lectura. Se mantiene la migración 0015 y se han conservado los datos de las bibliotecas existentes.
+- La migración 0016 permite recordar el mapeo de un formato CSV con una huella del encabezado. Los movimientos se guardan tras confirmar la importación.
+- Pasaron 30 pruebas Playwright. WebView2 comprobó la actualización v15 a v16, la conservación de los registros anteriores, la cuadrícula de calendario y la persistencia del formato CSV.
+
 ## Siguiente tarea
 
-Implementar Diario y continuar con el Panel de vida. Quedan pendientes las portadas y los vínculos a notas del Segundo cerebro, las rutinas reutilizables y la evolución histórica por ejercicio. Retomar la vinculación y las pruebas con Oganesson TakeNotes al final del desarrollo.
+Validar el puente con un entorno Supabase de Oganesson autorizado y una cuenta real. Para automatizar gastos, comprobar la cobertura de un proveedor de información de cuentas autorizado cuando se conozca el banco. Implementar Diario y continuar con el Panel de vida.

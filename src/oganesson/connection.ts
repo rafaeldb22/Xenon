@@ -1,11 +1,12 @@
 import { createClient } from '@supabase/supabase-js'
 import { useEffect, useState } from 'react'
 import { z } from 'zod'
+import { desktop } from '../settings'
 import { dayBounds } from '../agenda/time'
 
 const endpoint = 'https://otjmapexdxndreozjhfn.supabase.co'
 const publicKey = 'sb_publishable_WpQZsE_uPBQibO3_09BNUA_8tEIYlnz'
-export const bridgeEnabled = import.meta.env.VITE_OGANESSON_REALTIME === 'on'
+export const bridgeEnabled = import.meta.env.VITE_OGANESSON_REALTIME === 'on' || (desktop && import.meta.env.VITE_OGANESSON_REALTIME !== 'off')
 
 const eventsSchema = z.array(z.strictObject({
   id: z.uuid(),
@@ -18,6 +19,8 @@ export type SessionState = 'offline' | 'connecting' | 'ready' | 'failed'
 const createConnection = () => createClient(endpoint, publicKey, {
   auth: { persistSession: false, autoRefreshToken: true, detectSessionInUrl: false },
 })
+export type RemoteCalendarEvent = z.infer<typeof eventsSchema>[number]
+
 type Account = { id: string; client: ReturnType<typeof createConnection> }
 
 export function useOganessonAccount() {
@@ -89,39 +92,43 @@ export function useOganessonAccount() {
   return { account, state, revision, busy, error, connect, disconnect }
 }
 
-export function useOganessonCalendar(account: Account, day: string, version: number) {
-  const [result, setResult] = useState<{ day: string; events: z.infer<typeof eventsSchema> }>()
-  const [errorDay, setErrorDay] = useState('')
+export function useOganessonCalendar(account: Account | undefined, day: string, version: number, last = day) {
+  const [result, setResult] = useState<{ account: Account; key: string; events: z.infer<typeof eventsSchema> }>()
+  const [failed, setFailed] = useState<{ account: Account; key: string }>()
+  const key = day + ':' + last
   const [refreshes, refresh] = useState(0)
 
   useEffect(() => {
+    if (!account) return
+    const currentAccount = account
     const controller = new AbortController()
-    const { startMs, endMs } = dayBounds(day)
+    const startMs = dayBounds(day).startMs
+    const endMs = dayBounds(last).endMs
 
     async function load() {
       try {
-        const { data, error } = await account.client.rpc('xenon_calendar_v1', {
+        const { data, error } = await currentAccount.client.rpc('xenon_calendar_v1', {
           p_start: new Date(startMs).toISOString(),
           p_end: new Date(endMs).toISOString(),
         }).abortSignal(controller.signal)
         if (error) throw error
         const events = eventsSchema.parse(data)
         if (!controller.signal.aborted) {
-          setResult({ day, events })
-          setErrorDay('')
+          setResult({ account: currentAccount, key, events })
+          setFailed(undefined)
         }
       } catch {
-        if (!controller.signal.aborted) setErrorDay(day)
+        if (!controller.signal.aborted) setFailed({ account: currentAccount, key })
       }
     }
 
     void load()
     return () => controller.abort()
-  }, [account, day, version, refreshes])
+  }, [account, day, last, key, version, refreshes])
 
   return {
-    events: result?.day === day ? result.events : undefined,
-    error: errorDay === day,
+    events: result && result.account === account && result.key === key ? result.events : undefined,
+    error: !!(failed && failed.account === account && failed.key === key),
     refresh: () => refresh(value => value + 1),
   }
 }

@@ -24,8 +24,8 @@ const storageKey = 'xenon.agenda.v1'
 const readPreview = () => eventsSchema.parse(JSON.parse(localStorage.getItem(storageKey) ?? '[]'))
 const writePreview = (events: AgendaEvent[]) => localStorage.setItem(storageKey, JSON.stringify(events))
 
-export async function listEvents(day: string) {
-  const bounds = dayBounds(day)
+export async function listEvents(day: string, last = day) {
+  const bounds = { startMs: dayBounds(day).startMs, endMs: dayBounds(last).endMs }
   if (desktop) return eventsSchema.parse(await invoke('list_events', bounds))
   return readPreview()
     .filter(event => event.startMs < bounds.endMs && event.endMs > bounds.startMs)

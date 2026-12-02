@@ -7,7 +7,7 @@ import { LinkedCalendar } from '../oganesson/AccountCard'
 import type { OganessonConnection } from '../oganesson/connection'
 import { AgendaExchange } from './AgendaExchange'
 
-type Editor = { kind: 'new' } | { kind: 'edit' | 'delete'; event: AgendaEvent }
+type Editor = { kind: 'new'; hour?: number } | { kind: 'edit' | 'delete'; event: AgendaEvent }
 const shortDate = new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'short' })
 
 function showTime(ms: number, day: string) {
@@ -22,9 +22,14 @@ function eventStatus(event: AgendaEvent, now: number) {
   return minutes <= 60 ? `Empieza en ${minutes} min` : 'Próximo'
 }
 
-export function Agenda({ today, now, full = false, connection }: { today: string; now: number; full?: boolean; connection: OganessonConnection }) {
+export function Agenda({ today, now, full = false, connection, selectedDay, onDayChange, onEventsChanged, request }: {
+  today: string; now: number; full?: boolean; connection: OganessonConnection
+  selectedDay?: string; onDayChange?: (day: string) => void; onEventsChanged?: () => void
+  request?: { day: string; hour: number }
+}) {
   const [selected, setSelected] = useState('')
-  const day = selected || today
+  const day = selectedDay ?? (selected || today)
+  const requestDay = request?.day
   const [result, setResult] = useState<{ day: string; events: AgendaEvent[] }>()
   const [revision, refresh] = useState(0)
   const [errorDay, setErrorDay] = useState('')
@@ -43,9 +48,14 @@ export function Agenda({ today, now, full = false, connection }: { today: string
     return () => { active = false }
   }, [day, revision])
 
+  useEffect(() => {
+    if (request && requestDay === day) setEditor({ kind: 'new', hour: request.hour })
+  }, [request, requestDay, day])
+
   function navigate(value: string) {
     if (value >= minDay && value <= maxDay && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
-      setSelected(value === today ? '' : value)
+      if (onDayChange) onDayChange(value)
+      else setSelected(value === today ? '' : value)
       setStatus('')
     }
   }
@@ -86,10 +96,11 @@ export function Agenda({ today, now, full = false, connection }: { today: string
         </ul>
       )}
       {connection.account && <LinkedCalendar connection={{ ...connection, account: connection.account }} day={day} />}
-      {full && <AgendaExchange key={day} day={day} events={events ?? []} onImport={() => refresh(value => value + 1)} />}
+      {full && <AgendaExchange key={day} day={day} events={events ?? []} onImport={() => { refresh(value => value + 1); onEventsChanged?.() }} />}
       {editor && <EventDialog editor={editor} day={day} change={setEditor} close={() => setEditor(undefined)} done={(message, addedId) => {
         setEditor(undefined)
         setStatus(message)
+        onEventsChanged?.()
         setAnimatedId(addedId ?? '')
         refresh(value => value + 1)
         if (editor.kind === 'delete') requestAnimationFrame(() => addButton.current?.focus())
@@ -104,6 +115,9 @@ function EventDialog({ editor, day, change, close, done }: {
   const dialog = useRef<HTMLDialogElement>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  const hour = editor.kind === 'new' ? (editor.hour ?? 9) : 9
+  const defaultStart = day + 'T' + String(hour).padStart(2, '0') + ':00'
+  const defaultEnd = day + 'T' + (hour === 23 ? '23:59' : String(hour + 1).padStart(2, '0') + ':00')
   const original = editor.kind === 'new' ? undefined : editor.event
   const deleting = editor.kind === 'delete'
   const min = minDay + 'T00:00'
@@ -158,8 +172,8 @@ function EventDialog({ editor, day, change, close, done }: {
           <fieldset className="fields event-fields" disabled={saving}>
             <label>Título<input name="title" autoFocus required maxLength={120} defaultValue={original?.title} /></label>
             <div className="event-dates">
-              <label>Inicio<input name="start" type="datetime-local" required min={min} max={max} defaultValue={original ? localInput(original.startMs) : day + 'T09:00'} /></label>
-              <label>Fin<input name="end" type="datetime-local" required min={min} max={max} defaultValue={original ? localInput(original.endMs) : day + 'T10:00'} /></label>
+              <label>Inicio<input name="start" type="datetime-local" required min={min} max={max} defaultValue={original ? localInput(original.startMs) : defaultStart} /></label>
+              <label>Fin<input name="end" type="datetime-local" required min={min} max={max} defaultValue={original ? localInput(original.endMs) : defaultEnd} /></label>
             </div>
             <small>Hora de Madrid</small>
             <div className="event-dates">

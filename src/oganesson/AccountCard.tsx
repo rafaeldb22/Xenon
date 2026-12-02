@@ -9,7 +9,7 @@ export function AccountCard({ connection }: { connection: OganessonConnection })
       <h2><Link2 size={16} aria-hidden="true" /> Oganesson TakeNotes</h2>
       {!bridgeEnabled ? <p>La vinculación en directo está pendiente de activación en Oganesson. Puedes intercambiar archivos desde Calendario.</p>
         : connection.account ? (
-          <><p>Cuenta vinculada para consultar la agenda de Oganesson durante esta sesión.</p><button className="secondary" disabled={connection.busy} onClick={() => void connection.disconnect()}>Desvincular cuenta</button></>
+          <><p>Sesión iniciada en Oganesson. El calendario indica si el puente de sincronización está disponible.</p><button className="secondary" disabled={connection.busy} onClick={() => void connection.disconnect()}>Desvincular cuenta</button></>
         ) : (
           <form onSubmit={event => {
             event.preventDefault()

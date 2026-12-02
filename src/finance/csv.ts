@@ -22,7 +22,7 @@ const aliases: Record<keyof typeof fields, string[]> = {
   notes: ['observaciones', 'notas', 'notes'],
 }
 export type Mapping = Record<keyof typeof fields, number>
-type Source = { headers: string[]; rows: string[][]; mapping: Mapping }
+type Source = { signature: string; headers: string[]; rows: string[][]; mapping: Mapping }
 type ReadyRow = ImportRow & { line: number }
 type Preview = { rows: ReadyRow[]; errors: { line: number; message: string }[] }
 
@@ -87,7 +87,7 @@ export async function readBankFile(file: File): Promise<Source> {
   const mapping = Object.fromEntries(Object.entries(aliases).map(([field, names]) => [
     field, headers.findIndex(header => names.includes(normalized(header))),
   ])) as Mapping
-  return { headers, rows, mapping }
+  return { signature: await hash(JSON.stringify(headers.map(header => header.normalize('NFC')))), headers, rows, mapping }
 }
 
 function dayFrom(value: string) {

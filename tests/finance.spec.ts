@@ -186,3 +186,29 @@ test('programa cobros recurrentes y evita contarlos dos veces al registrarlos', 
   await finance.getByRole('button', { name: 'Pausar Suscripción mensual' }).click()
   await expect(finance.getByText('En pausa', { exact: true })).toBeVisible()
 })
+
+test('recuerda el orden de las columnas CSV sin guardar datos del extracto', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-07-10T08:30:00Z'))
+  await page.goto('/#finanzas')
+  await page.getByRole('button', { name: 'Omitir' }).click()
+  const finance = page.getByRole('region', { name: 'Movimientos y presupuesto' })
+  const upload = async () => {
+    await finance.getByText('Importar extracto CSV', { exact: true }).click()
+    await finance.getByLabel('Archivo CSV del banco').setInputFiles({
+      name: 'formato-propio.csv', mimeType: 'text/csv',
+      buffer: Buffer.from('A;B;C\n2026-07-10;Cargo de prueba;-2,13\n'),
+    })
+  }
+  await upload()
+  await finance.getByRole('combobox', { name: 'Fecha', exact: true }).selectOption('0')
+  await finance.getByRole('combobox', { name: 'Concepto', exact: true }).selectOption('1')
+  await finance.getByRole('combobox', { name: 'Importe', exact: true }).selectOption('2')
+  await finance.getByRole('button', { name: 'Recordar columnas' }).click()
+  await expect(finance.getByText('Columnas guardadas para próximos extractos de este formato.')).toBeVisible()
+  await page.reload()
+  await upload()
+  await expect(finance.getByText('Se recuperaron las columnas guardadas para este formato.')).toBeVisible()
+  await finance.getByRole('button', { name: 'Previsualizar CSV' }).click()
+  await expect(finance.getByText('1 válidos · 0 ya importados · 0 con error')).toBeVisible()
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('Cargo de prueba')
+})

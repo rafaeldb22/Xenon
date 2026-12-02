@@ -13,7 +13,7 @@ as $$
   where n.user_id = (select auth.uid())
     and not n.vault and not n.deleted and not n.archived and n.due_at is not null
     and (n.links ? 'opt:event' or substring(n.id::text, 15, 1) = '5')
-    and p_end > p_start and p_end - p_start <= interval '26 hours'
+    and p_end > p_start and p_end - p_start <= interval '43 days'
     and least(coalesce(n.remind_at, n.created_at), n.due_at) < p_end
     and n.due_at >= p_start
   order by 3, n.id;

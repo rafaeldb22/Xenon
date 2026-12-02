@@ -64,6 +64,7 @@ test('vincula una cuenta de prueba y refresca por aviso privado sin guardar su s
   title = 'Evento actualizado en directo'
   notify?.()
   await expect(calendar.getByText('Evento actualizado en directo', { exact: true })).toBeVisible()
+  await expect(page.locator('.calendar-month').getByText('Evento actualizado en directo', { exact: true })).toBeVisible()
   expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('refresh_token')
   await page.getByRole('link', { name: 'Configuración' }).click()
   await page.getByRole('button', { name: 'Desvincular cuenta' }).click()

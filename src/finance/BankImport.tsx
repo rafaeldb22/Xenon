@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { fields, previewBankRows, readBankFile } from './csv'
+import { readMapping, saveMapping } from './csvMappings'
 import type { Mapping } from './csv'
 import { financeDuplicates, importFinanceRows, labels, lastFinanceImport, readRules, undoFinanceImport } from './storage'
 import type { ImportBatch } from './storage'
@@ -52,7 +53,9 @@ export function BankImport({ onChange, revision }: { onChange: () => void; revis
         void run(async () => {
           const parsed = await readBankFile(file)
           setSource(parsed)
-          setMapping(parsed.mapping)
+          const remembered = await readMapping(parsed.signature, parsed.headers.length)
+          setMapping(remembered ?? parsed.mapping)
+          if (remembered) setMessage('Se recuperaron las columnas guardadas para este formato.')
         })
       }} /></label>
       {source && mapping && (
@@ -67,6 +70,10 @@ export function BankImport({ onChange, revision }: { onChange: () => void; revis
             </select></label>
           ))}
           <label>Cuenta si falta en el archivo<input maxLength={60} value={account} onChange={event => { setAccount(event.target.value); setPreview(undefined) }} /></label>
+          <button type="button" className="secondary" onClick={() => void run(async () => {
+            await saveMapping(source.signature, mapping)
+            setMessage('Columnas guardadas para próximos extractos de este formato.')
+          })}>Recordar columnas</button>
           <button type="button" className="secondary" onClick={() => void run(async () => {
             const result = await previewBankRows(source, mapping, account, await readRules())
             setDuplicates(new Set(await financeDuplicates(result.rows.map(row => row.fingerprint))))
