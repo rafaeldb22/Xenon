@@ -15,7 +15,19 @@ export const movementSchema = z.strictObject({
   category: text(60),
   account: text(60),
   notes: text(1000),
+  recurringId: z.uuid().nullable().default(null),
 })
+const recurringSchema = z.strictObject({
+  id: z.uuid(),
+  title: text(120).refine(Boolean),
+  category: text(60),
+  account: text(60),
+  cents: centsSchema.min(1),
+  firstDay: z.iso.date().refine(day => day >= '1970-01-01' && day <= '9998-12-31'),
+  frequency: z.enum(['monthly', 'yearly']),
+  active: z.boolean(),
+})
+export type RecurringExpense = z.infer<typeof recurringSchema>
 const categoryBudget = z.strictObject({ category: text(60).refine(Boolean), cents: centsSchema })
 const monthData = z.strictObject({ budget: centsSchema.nullable(), movements: z.array(movementSchema), categoryBudgets: z.array(categoryBudget) })
 const ruleSchema = z.strictObject({ pattern: text(120).refine(Boolean), category: text(60).refine(Boolean) })
@@ -24,6 +36,7 @@ const previewSchema = z.strictObject({
   budgets: z.record(z.string(), centsSchema),
   movements: z.array(movementSchema),
   categoryBudgets: z.record(z.string(), z.array(categoryBudget)).default({}),
+  recurring: z.array(recurringSchema).default([]),
   rules: z.array(ruleSchema).default([]),
   batches: z.array(z.string()).default([]),
   imports: z.array(z.object({ fingerprint: z.string(), movementId: z.string(), batchId: z.string().nullable(), edited: z.boolean() })).default([]),
@@ -62,6 +75,10 @@ export async function saveMovement(candidate: Movement, editing: boolean) {
   const movement = movementSchema.parse(candidate)
   if (desktop) return invoke<void>('save_finance_movement', { movement, editing })
   const data = readPreview()
+  if (movement.recurringId && (
+    movement.kind !== 'expense' || !data.recurring.some(item => item.id === movement.recurringId) ||
+    data.movements.some(item => item.id !== movement.id && item.recurringId === movement.recurringId && item.day.slice(0, 7) === movement.day.slice(0, 7))
+  )) throw new Error('Ese pago recurrente ya está registrado en este mes o no está disponible.')
   const index = data.movements.findIndex(item => item.id === movement.id)
   if (editing !== (index !== -1)) throw new Error('El movimiento ha cambiado.')
   if (editing) {
@@ -171,5 +188,20 @@ export async function saveRule(input: string, value: string | null) {
   const data = readPreview()
   data.rules = data.rules.filter(item => item.pattern !== pattern)
   if (category !== null) data.rules.push({ pattern, category })
+  writePreview(data)
+}
+
+export async function readRecurring() {
+  return desktop ? z.array(recurringSchema).parse(await invoke('read_finance_recurring')) : readPreview().recurring
+}
+
+export async function saveRecurring(input: RecurringExpense, editing: boolean) {
+  const recurring = recurringSchema.parse(input)
+  if (desktop) return invoke<void>('save_finance_recurring', { recurring, editing })
+  const data = readPreview()
+  const index = data.recurring.findIndex(item => item.id === recurring.id)
+  if (editing !== (index !== -1)) throw new Error('El gasto recurrente ha cambiado.')
+  if (editing) data.recurring[index] = recurring
+  else data.recurring.push(recurring)
   writePreview(data)
 }

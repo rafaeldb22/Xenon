@@ -2,6 +2,10 @@
 
 ## En desarrollo — Panel de vida
 
+- Nuevo icono de Xenon de base cuadrada con esquinas redondeadas en la app y Windows.
+- Las compilaciones nativas se abren sin consola en Windows.
+- Gastos recurrentes mensuales y anuales con pausa, vínculo al movimiento real y previsión sin duplicar cobros vinculados.
+
 - Objetivos por hitos con casillas independientes, barra de avance e historial.
 - Finanzas registra gastos, ingresos, devoluciones y transferencias propias con presupuestos por mes y categoría, gráfico acumulado y previsión identificada como estimación.
 - Importación y exportación CSV en local. La importación permite asociar columnas, previsualizar, excluir filas, detectar duplicados y deshacer lotes. Las reglas persistentes proponen categorías cuya asignación se puede ajustar antes de importar.

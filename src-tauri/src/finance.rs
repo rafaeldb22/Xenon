@@ -7,7 +7,7 @@ const MAX_CENTS: i64 = 1_000_000_000;
 const FAILURE: &str = "No se pudo acceder a las finanzas";
 
 #[derive(Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Movement {
     id: String,
     day: String,
@@ -17,6 +17,7 @@ pub struct Movement {
     category: String,
     account: String,
     notes: String,
+    recurring_id: Option<String>,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -82,12 +83,12 @@ pub fn read_finance_month(database: State<'_, Database>, month: String) -> Resul
     ).optional().map_err(|_| FAILURE)?;
     let movements = {
         let mut query = transaction.prepare(
-            "SELECT id, day, kind, cents, title, category, account, notes FROM finance_movements
+            "SELECT id, day, kind, cents, title, category, account, notes, recurring_id FROM finance_movements
              WHERE day >= ?1 AND day <= ?2 ORDER BY day DESC, id",
         ).map_err(|_| FAILURE)?;
         let rows = query.query_map(params![format!("{month}-01"), format!("{month}-31")], |row| Ok(Movement {
             id: row.get(0)?, day: row.get(1)?, kind: Kind::from_str(row.get_ref(2)?.as_str()?)?,
-            cents: row.get(3)?, title: row.get(4)?, category: row.get(5)?, account: row.get(6)?, notes: row.get(7)?,
+            cents: row.get(3)?, title: row.get(4)?, category: row.get(5)?, account: row.get(6)?, notes: row.get(7)?, recurring_id: row.get(8)?,
         })).map_err(|_| FAILURE)?;
         rows.collect::<Result<Vec<_>, _>>().map_err(|_| FAILURE)?
     };
@@ -110,13 +111,13 @@ pub fn save_finance_movement(database: State<'_, Database>, mut movement: Moveme
 
     let sql = if editing {
         "UPDATE finance_movements SET day = ?2, kind = ?3, cents = ?4, title = ?5, category = ?6,
-         account = ?7, notes = ?8 WHERE id = ?1"
+         account = ?7, notes = ?8, recurring_id = ?9 WHERE id = ?1"
     } else {
-        "INSERT INTO finance_movements (id, day, kind, cents, title, category, account, notes)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)"
+        "INSERT INTO finance_movements (id, day, kind, cents, title, category, account, notes, recurring_id)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)"
     };
     let changed = connection.execute(sql, params![movement.id, movement.day, movement.kind.as_str(),
-        movement.cents, movement.title, movement.category, movement.account, movement.notes,
+        movement.cents, movement.title, movement.category, movement.account, movement.notes, movement.recurring_id,
     ]).map_err(|_| FAILURE)?;
     if changed == 0 { return Err("El movimiento ya no existe"); }
     Ok(())
@@ -150,6 +151,7 @@ fn validate_movement(connection: &Connection, movement: &mut Movement) -> Result
         || !(1..=MAX_CENTS).contains(&movement.cents) || movement.title.is_empty()
         || !valid_text(&movement.title, 120) || !valid_text(&movement.category, 60)
         || !valid_text(&movement.account, 60) || !valid_text(&movement.notes, 1000)
+        || movement.recurring_id.as_ref().is_some_and(|id| !valid_id(id) || !matches!(movement.kind, Kind::Expense))
     { return Err("Movimiento no válido"); }
     Ok(())
 }
@@ -194,6 +196,7 @@ pub fn import_finance_rows(database: State<'_, Database>, batch_id: String, mut 
     for row in &mut rows {
         if !valid_fingerprint(&row.fingerprint) { return Err("Identificador de fila no válido"); }
         validate_movement(&connection, &mut row.movement)?;
+        if row.movement.recurring_id.is_some() { return Err("Un extracto no puede vincular pagos automáticamente"); }
     }
 
     let transaction = connection.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate).map_err(|_| FAILURE)?;
@@ -308,5 +311,57 @@ pub fn save_finance_rule(database: State<'_, Database>, pattern: String, categor
     } else {
         connection.execute("DELETE FROM finance_category_rules WHERE pattern = ?1", [pattern])
     }.map_err(|_| FAILURE)?;
+    Ok(())
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Recurring {
+    id: String,
+    title: String,
+    category: String,
+    account: String,
+    cents: i64,
+    first_day: String,
+    frequency: String,
+    active: bool,
+}
+
+#[tauri::command]
+pub fn read_finance_recurring(database: State<'_, Database>) -> Result<Vec<Recurring>, &'static str> {
+    let connection = database.0.lock().map_err(|_| FAILURE)?;
+    let mut statement = connection.prepare(
+        "SELECT id, title, category, account, cents, first_day, frequency, active FROM finance_recurring ORDER BY rowid",
+    ).map_err(|_| FAILURE)?;
+    let rows = statement.query_map([], |row| Ok(Recurring {
+        id: row.get(0)?, title: row.get(1)?, category: row.get(2)?, account: row.get(3)?,
+        cents: row.get(4)?, first_day: row.get(5)?, frequency: row.get(6)?, active: row.get(7)?,
+    })).map_err(|_| FAILURE)?;
+    rows.collect::<Result<Vec<_>, _>>().map_err(|_| FAILURE)
+}
+
+#[tauri::command]
+pub fn save_finance_recurring(database: State<'_, Database>, mut recurring: Recurring, editing: bool) -> Result<(), &'static str> {
+    recurring.title = recurring.title.trim().to_owned();
+    let connection = database.0.lock().map_err(|_| FAILURE)?;
+    if !valid_id(&recurring.id) || !day_is_valid(&connection, &recurring.first_day)
+        || !(1..=MAX_CENTS).contains(&recurring.cents) || recurring.title.is_empty()
+        || !valid_text(&recurring.title, 120) || !valid_text(&recurring.category, 60)
+        || !valid_text(&recurring.account, 60) || !matches!(recurring.frequency.as_str(), "monthly" | "yearly")
+    {
+        return Err("Gasto recurrente no válido");
+    }
+
+    let sql = if editing {
+        "UPDATE finance_recurring SET title = ?2, category = ?3, account = ?4, cents = ?5,
+         first_day = ?6, frequency = ?7, active = ?8 WHERE id = ?1"
+    } else {
+        "INSERT INTO finance_recurring (id, title, category, account, cents, first_day, frequency, active)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)"
+    };
+    let changed = connection.execute(sql, params![recurring.id, recurring.title, recurring.category, recurring.account,
+        recurring.cents, recurring.first_day, recurring.frequency, recurring.active,
+    ]).map_err(|_| FAILURE)?;
+    if changed == 0 { return Err("El gasto recurrente ya no existe"); }
     Ok(())
 }

@@ -22,7 +22,7 @@ npm ci
 npm run tauri -- dev
 ```
 
-Para compilar un ejecutable de desarrollo, usa `npm run tauri -- build --debug --no-bundle`. La aplicación guarda sus preferencias y su agenda en `%LOCALAPPDATA%\app.xenon.personal\xenon.sqlite3`.
+Para generar el ejecutable de Windows usa `npm run tauri -- build --no-bundle` y abre `src-tauri/target/release/xenon.exe`. Xenon se ejecuta como aplicación gráfica en Windows, también en compilaciones de depuración. La aplicación guarda sus preferencias y su agenda en `%LOCALAPPDATA%\app.xenon.personal\xenon.sqlite3`.
 
 ## Pruebas
 
@@ -47,3 +47,5 @@ En **Importar extracto CSV** puedes asociar columnas y revisar los movimientos a
 La deduplicación usa el identificador de tu extracto y su cuenta, o los campos visibles cuando falta el identificador. Los movimientos ya introducidos manualmente se revisan aparte. Deshacer el último lote retira sus movimientos sin editar y conserva los que modificaste. La exportación CSV contiene los movimientos del mes seleccionado.
 
 En **Reglas de categorización** puedes asociar parte del concepto a una categoría. Si coinciden varias reglas, Xenon usa la más específica por longitud. Las categorías explícitas del archivo tienen prioridad y todas se pueden revisar antes de importar.
+
+En **Gastos recurrentes** puedes programar cobros mensuales o anuales, pausarlos y registrar el pago cuando ocurra. El cierre estimado incorpora las cuotas previstas. Vincula un gasto manual o importado con su recurrente para que el mismo cobro cuente una sola vez. Las cuotas previstas no crean movimientos automáticamente.

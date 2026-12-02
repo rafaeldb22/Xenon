@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Pencil, Plus, Wallet } from 'lucide-react'
 import { maxDay, minDay } from '../agenda/time'
-import { deleteMovement, labels, parseCents, readMonth, saveMovement, setBudget, validMonth } from './storage'
-import type { FinanceMonth, Movement } from './storage'
+import { deleteMovement, labels, parseCents, readMonth, readRecurring, saveMovement, setBudget, validMonth } from './storage'
+import type { FinanceMonth, Movement, RecurringExpense } from './storage'
+import { RecurringExpenses } from './RecurringExpenses'
+import { dueInMonth } from './recurring'
 import { CategoryRules } from './CategoryRules'
 import { CategoryBudgets } from './CategoryBudgets'
 import { FinanceTrend } from './FinanceTrend'
@@ -53,11 +55,14 @@ function FinanceSummary({ data, month, today }: { data: FinanceMonth; month: str
 }
 
 export function Finance({ today, full = false }: { today: string; full?: boolean }) {
+  const [recurring, setRecurring] = useState<RecurringExpense[]>()
+  const [recurringError, setRecurringError] = useState(false)
+  const [recurringRevision, retryRecurring] = useState(0)
   const [picked, setPicked] = useState('')
   const month = picked || today.slice(0, 7)
   const [result, setResult] = useState<{ month: string; data: FinanceMonth }>()
   const data = result?.month === month ? result.data : undefined
-  const [editor, setEditor] = useState<'new' | Movement>()
+  const [editor, setEditor] = useState<'new' | Movement | { draft: Movement }>()
   const [deleting, setDeleting] = useState<Movement>()
   const [budgetOpen, setBudgetOpen] = useState(false)
   const [filter, setFilter] = useState('')
@@ -75,6 +80,14 @@ export function Finance({ today, full = false }: { today: string; full?: boolean
     )
     return () => { active = false }
   }, [month, revision])
+
+  useEffect(() => {
+    let active = true
+    readRecurring().then(items => { if (active) { setRecurring(items); setRecurringError(false) } }).catch(() => {
+      if (active) setRecurringError(true)
+    })
+    return () => { active = false }
+  }, [recurringRevision])
 
   async function mutate(action: () => Promise<void>, finish: () => void, success: string) {
     setBusy(true)
@@ -102,6 +115,7 @@ export function Finance({ today, full = false }: { today: string; full?: boolean
     (!kind || item.kind === kind) &&
     [item.title, item.category, item.account].some(field => field.toLocaleLowerCase('es-ES').includes(filter.trim().toLocaleLowerCase('es-ES')))
   )
+  const selectedDay = today.startsWith(month + '-') ? today : month + '-01'
   const locked = busy || !!editor || !!deleting || budgetOpen
 
   return (
@@ -121,7 +135,7 @@ export function Finance({ today, full = false }: { today: string; full?: boolean
       {message && <p className="notice" role="status">{message}</p>}
       {!data && !error && <p role="status">Cargando finanzas…</p>}
       {data && <FinanceSummary data={data} month={month} today={today} />}
-      {data && <FinanceTrend data={data} month={month} today={today} />}
+      {data && <FinanceTrend data={data} month={month} today={today} recurring={recurring} />}
       {full && data && (
         <>
           <div className="agenda-heading finance-actions">
@@ -146,8 +160,8 @@ export function Finance({ today, full = false }: { today: string; full?: boolean
             </form>
           )}
           {editor && (
-            <MovementForm existing={editor === 'new' ? undefined : editor} day={today.startsWith(month + '-') ? today : month + '-01'} busy={busy} cancel={() => { setEditor(undefined); setError('') }} save={build => {
-              void mutate(async () => saveMovement(build(), editor !== 'new'), () => setEditor(undefined), 'Movimiento guardado.')
+            <MovementForm existing={editor === 'new' ? undefined : 'draft' in editor ? editor.draft : editor} day={selectedDay} recurring={recurring ?? []} busy={busy} cancel={() => { setEditor(undefined); setError('') }} save={build => {
+              void mutate(async () => saveMovement(build(), editor !== 'new' && !('draft' in editor)), () => setEditor(undefined), 'Movimiento guardado.')
             }} />
           )}
           {data.movements.length > 0 && (
@@ -172,7 +186,12 @@ export function Finance({ today, full = false }: { today: string; full?: boolean
               </ul> : <p>No hay movimientos que coincidan con el filtro.</p>}
             </>
           )}
-          <CategoryBudgets key={month} month={month} data={data} onChange={() => retry(value => value + 1)} />
+          {recurringError && <p role="alert">No se pudieron cargar los gastos recurrentes. <button className="secondary" onClick={() => retryRecurring(value => value + 1)}>Reintentar</button></p>}
+          {recurring && <RecurringExpenses key={'recurring-' + month} month={month} day={selectedDay} recurring={recurring} movements={data.movements}
+            onChange={() => retryRecurring(value => value + 1)} blocked={locked} onRecord={draft => {
+              setError(''); setMessage(''); setEditor({ draft })
+            }} />}
+          <CategoryBudgets key={'category-' + month} month={month} data={data} onChange={() => retry(value => value + 1)} />
           <CategoryRules />
           <BankImport revision={revision} onChange={() => retry(value => value + 1)} />
           {deleting && (
@@ -190,9 +209,14 @@ export function Finance({ today, full = false }: { today: string; full?: boolean
   )
 }
 
-function MovementForm({ existing, day, busy, save, cancel }: {
-  existing?: Movement; day: string; busy: boolean; save: (movement: () => Movement) => void; cancel: () => void
+function MovementForm({ existing, day, recurring, busy, save, cancel }: {
+  existing?: Movement; day: string; recurring: RecurringExpense[]; busy: boolean; save: (movement: () => Movement) => void; cancel: () => void
 }) {
+  const [movementDay, setMovementDay] = useState(existing?.day ?? day)
+  const [movementKind, setMovementKind] = useState(existing?.kind ?? 'expense')
+  const [link, setLink] = useState(existing?.recurringId ?? '')
+  const available = recurring.filter(item => (item.active && dueInMonth(item, movementDay.slice(0, 7))) || item.id === existing?.recurringId)
+  const selected = available.some(item => item.id === link) || (link && link === existing?.recurringId) ? link : ''
   return (
     <form className="habit-editor goal-editor" onSubmit={event => {
       event.preventDefault()
@@ -204,7 +228,7 @@ function MovementForm({ existing, day, busy, save, cancel }: {
         if (!cents) throw new Error('El importe debe ser mayor que cero.')
         return {
           id: existing?.id ?? crypto.randomUUID(), title: get('title'), day: get('day'), kind: get('kind') as Movement['kind'], cents,
-          category: get('category'), account: get('account'), notes: get('notes'),
+          category: get('category'), account: get('account'), notes: get('notes'), recurringId: movementKind === 'expense' ? selected || null : null,
         }
       })
     }}>
@@ -212,14 +236,21 @@ function MovementForm({ existing, day, busy, save, cancel }: {
         <label>Concepto<input name="title" autoFocus required maxLength={120} defaultValue={existing?.title} /></label>
         <div className="event-dates">
           <label>Importe en euros<input name="amount" required inputMode="decimal" maxLength={14} defaultValue={existing ? String(existing.cents / 100) : ''} /></label>
-          <label>Tipo de movimiento<select name="kind" defaultValue={existing?.kind ?? 'expense'}>
+          <label>Tipo de movimiento<select name="kind" value={movementKind} onChange={event => setMovementKind(event.target.value as Movement['kind'])}>
             {Object.entries(labels).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
           </select></label>
         </div>
         <div className="event-dates">
-          <label>Fecha del movimiento<input name="day" type="date" min={minDay} max={maxDay} required defaultValue={existing?.day ?? day} /></label>
+          <label>Fecha del movimiento<input name="day" type="date" min={minDay} max={maxDay} required value={movementDay} onChange={event => setMovementDay(event.target.value)} /></label>
           <label>Categoría del movimiento<input name="category" maxLength={60} defaultValue={existing?.category} /></label>
         </div>
+        {movementKind === 'expense' && (available.length > 0 || existing?.recurringId) && <label>Vincular a gasto recurrente
+          <select value={selected} onChange={event => setLink(event.target.value)}>
+            <option value="">Sin vincular</option>
+            {available.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
+            {existing?.recurringId && !available.some(item => item.id === existing.recurringId) && <option value={existing.recurringId}>Vínculo existente</option>}
+          </select>
+        </label>}
         <label>Cuenta<input name="account" maxLength={60} defaultValue={existing?.account} /></label>
         <label>Observaciones<textarea name="notes" rows={2} maxLength={1000} defaultValue={existing?.notes} /></label>
       </fieldset>

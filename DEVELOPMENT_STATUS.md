@@ -49,6 +49,13 @@
 - La importación CSV es local e incluye mapeo de columnas, vista previa, revisión de errores, deduplicación y reversión del último lote. Deshacer conserva los movimientos editados. La exportación descarga el mes y evita interpretar textos como fórmulas. Las reglas persistentes aplican la coincidencia más larga al concepto cuando el CSV carece de categoría, y la vista previa permite cambiar la sugerencia.
 - Las migraciones 0007 a 0011 preservan los objetivos existentes y los movimientos previos. Pasaron 22 pruebas de Playwright en Edge. WebView2 comprobó la actualización desde v6 conservando los objetivos existentes, la persistencia de hitos y movimientos después de reiniciar, los lotes CSV y los límites y reglas de categoría. Consulta en README el formato y los límites del CSV.
 
+## Icono, arranque gráfico y gastos recurrentes
+
+- Xenon utiliza un símbolo propio sobre una base cuadrada redondeada. El SVG de la aplicación es el origen de los iconos nativos.
+- El ejecutable de Windows usa el subsistema gráfico en release y debug. La compilación recomendada para abrir la app es `src-tauri/target/release/xenon.exe`.
+- Finanzas permite programar cobros mensuales o anuales y pausarlos. La migración 0012 vincula un movimiento con la cuota correspondiente, conserva los movimientos anteriores e impide más de un vínculo por recurrente y mes. El gráfico incorpora las cuotas pendientes sin volver a estimar como gasto variable una cuota ya vinculada.
+- Pasaron 23 pruebas Playwright en Edge. WebView2 comprobó la carga del logotipo, la migración de v11 a v12 y un cobro vinculado después de reiniciar. Se verificó el subsistema gráfico y se extrajo el icono de ambos ejecutables.
+
 ## Siguiente tarea
 
-Añadir gastos recurrentes y sus efectos en la previsión. Después, implementar Salud y el resto de tarjetas del Panel de vida. Retomar la vinculación y las pruebas con Oganesson TakeNotes al final del desarrollo.
+Implementar Salud y el resto de tarjetas del Panel de vida. Retomar la vinculación y las pruebas con Oganesson TakeNotes al final del desarrollo.

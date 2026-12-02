@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
+import { dueInMonth } from './recurring'
 import { readMonth, validMonth } from './storage'
-import type { FinanceMonth, Movement } from './storage'
+import type { FinanceMonth, Movement, RecurringExpense } from './storage'
 
 const euro = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' })
 const monthFormat = new Intl.DateTimeFormat('es-ES', { month: 'long', timeZone: 'UTC' })
 const money = (cents: number) => euro.format(cents / 100)
 const net = (item: Movement) => item.kind === 'expense' ? item.cents : item.kind === 'refund' ? -item.cents : 0
 
-export function FinanceTrend({ month, today, data }: { month: string; today: string; data: FinanceMonth }) {
+export function FinanceTrend({ month, today, data, recurring }: { month: string; today: string; data: FinanceMonth; recurring?: RecurringExpense[] }) {
   const [previous, setPrevious] = useState<{ month: string; data: FinanceMonth }>()
   const year = Number(month.slice(0, 4))
   const number = Number(month.slice(5))
@@ -32,14 +33,24 @@ export function FinanceTrend({ month, today, data }: { month: string; today: str
     observed = true
     byDay[day] += net(movement)
   }
-  if (!observed || lastDay === 0) return null
+  const fixed = recurring?.filter(item => item.active && dueInMonth(item, month)) ?? []
+  const linked = new Set(data.movements.filter(item => item.recurringId).map(item => item.recurringId))
+  const pending = fixed.filter(item => !linked.has(item.id)).reduce((sum, item) => sum + item.cents, 0)
+  if (lastDay === 0 || (!observed && !pending && !data.movements.some(item => Number(item.day.slice(8)) > lastDay && net(item)))) return null
   const cumulative = byDay.map((value, index) => {
     if (index) byDay[index] = value + byDay[index - 1]
     return byDay[index]
   })
   const total = cumulative[lastDay]
-  const forecast = isCurrent && lastDay >= 7 && lastDay < monthLength && expense && total >= 0
-    ? Math.round(total * monthLength / lastDay) : null
+  const recordedFixed = data.movements.reduce((sum, item) =>
+    sum + (item.recurringId && Number(item.day.slice(8)) <= lastDay ? net(item) : 0), 0)
+  const scheduled = data.movements.reduce((sum, item) =>
+    sum + (Number(item.day.slice(8)) > lastDay ? net(item) : 0), 0)
+  const flexible = total - recordedFixed
+  const projectedFlexible = lastDay >= 7 && expense
+    ? Math.max(flexible, 0) * (monthLength - lastDay) / lastDay : 0
+  const forecast = recurring && isCurrent && lastDay < monthLength && ((lastDay >= 7 && expense && total >= 0) || pending > 0 || scheduled > 0)
+    ? Math.round(total + scheduled + pending + projectedFlexible) : null
   const maximum = Math.max(1, data.budget ?? 0, forecast ?? 0, ...cumulative)
   const minimum = Math.min(0, ...cumulative)
   const x = (day: number) => 12 + day / monthLength * 576
@@ -60,6 +71,7 @@ export function FinanceTrend({ month, today, data }: { month: string; today: str
       <div className="finance-trend-labels">
         <span>Observado: {money(total)}</span>
         {data.budget !== null && <span>Presupuesto: {money(data.budget)}</span>}
+        {isCurrent && pending > 0 && <span>Recurrentes pendientes: {money(pending)}</span>}
         {forecast !== null && <span>Cierre estimado al ritmo actual: {money(forecast)}</span>}
         {past.length > 0 && <span>Gasto del mes anterior ({pastName}): {money(past.reduce((sum, item) => sum + net(item), 0))}</span>}
       </div>
