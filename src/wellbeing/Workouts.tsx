@@ -4,6 +4,7 @@ import { adjacentDay, maxDay, minDay } from '../agenda/time'
 import { weekStarting } from '../habits/stats'
 import { deleteWorkout, readWorkouts, saveWorkout } from './storage'
 import type { Exercise, Workout } from './storage'
+import { AlphaImport } from './AlphaImport'
 import { useWindowRecords } from './useWindowRecords'
 
 const date = new Intl.DateTimeFormat('es-ES', { timeZone: 'UTC', dateStyle: 'medium' })
@@ -56,7 +57,7 @@ export function Workouts({ today, full = false }: { today: string; full?: boolea
       {!!rows?.length && <ul className="wellbeing-list">
         {rows.map(row => <li key={row.id}>
           <div className="agenda-heading">
-            <div><strong>{row.title}</strong><small>{showDate(row.day)} · {labels[row.status]}{row.minutes === null ? '' : ` · ${row.minutes} min`}</small></div>
+            <div><strong>{row.title}</strong><small>{showDate(row.day)} · {labels[row.status]}{row.minutes === null ? '' : ` · ${row.minutes} min`}{row.source === 'alpha-progression' ? ' · Alpha Progression' : ''}</small></div>
             {full && <div className="actions">
               <button type="button" className="secondary" disabled={locked} onClick={() => { records.clear(); setEditor(row) }} aria-label={`Editar ${row.title}`}>Editar</button>
               <button type="button" className="secondary event-delete" disabled={locked} onClick={() => { records.clear(); setDeleting(row) }} aria-label={`Borrar ${row.title}`}>Borrar…</button>
@@ -71,6 +72,7 @@ export function Workouts({ today, full = false }: { today: string; full?: boolea
           </ul>}
         </li>)}
       </ul>}
+      {full && <AlphaImport today={today} blocked={locked} onImported={records.retry} />}
       {deleting && <section className="habit-editor" aria-label="Confirmar borrado de sesión">
         <p>¿Borrar «{deleting.title}»?</p>
         <div className="actions">

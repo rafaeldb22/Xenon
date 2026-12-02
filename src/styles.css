@@ -121,6 +121,10 @@ h2 { font-size: 14px; margin: 0; }
 .notice { color: var(--good); }
 dialog { width: min(92vw, 470px); max-height: 90dvh; padding: 0; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
 dialog::backdrop { background: #070810a8; }
+.update-dialog { padding: 20px; }
+.update-dialog h2 { margin: 0 0 12px; }
+.update-notes { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 180px; overflow: auto; }
+.update-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .setup form { padding: clamp(16px, 4vw, 30px); }
 .setup h1 { margin-top: 12px; font-size: 27px; }
 .actions { display: flex; justify-content: flex-end; gap: 9px; }
@@ -381,12 +385,12 @@ dialog::backdrop { background: #070810a8; }
   background: var(--panel); border-bottom: 1px solid var(--border);
 }
 .topbar-brand, .topbar-tools, .topbar-actions, .window-controls { display: flex; align-items: center; flex: none; gap: 7px; }
+.topbar-brand { text-decoration:none; border-radius:4px; }
 .topbar .brand-mark { width: 26px; height: 26px; }
 .wave-title {
   color: var(--active-text); background: transparent; padding: 2px 3px 4px; border: 0; border-radius: 4px;
   font: 600 23px/1 Fraunces, Georgia, serif; letter-spacing: -.025em; white-space: nowrap;
 }
-.wave-title:disabled { opacity: 1; cursor: default; }
 .wave-title span { display: inline-block; }
 .topbar-tools { min-width: 0; flex: 0 1 270px; }
 .topbar-tools .search { white-space: nowrap; overflow: hidden; min-width: 0; min-height: 31px; padding: 4px 8px; }
@@ -413,7 +417,6 @@ dialog::backdrop { background: #070810a8; }
   .wave-title span:nth-child(3) { animation-delay: .86s; }
   .wave-title span:nth-child(4) { animation-delay: 1.29s; }
   .wave-title span:nth-child(5) { animation-delay: 1.72s; }
-  .wave-title[data-paused="true"] span { animation-play-state: paused; }
   .window-controls button { transition: background-color 140ms, color 140ms; }
   .window-controls { transition: opacity 140ms; }
   @keyframes title-wave {
@@ -520,3 +523,6 @@ dialog::backdrop { background: #070810a8; }
 }
 
 .calendar-period strong::first-letter,.calendar-selected-date::first-letter { text-transform:uppercase; }
+
+.alpha-import > fieldset { margin:12px 0; }
+.alpha-import .workout-exercise small { color:var(--muted); overflow-wrap:anywhere; }

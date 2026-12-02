@@ -90,6 +90,13 @@
 - La migración 0016 permite recordar el mapeo de un formato CSV con una huella del encabezado. Los movimientos se guardan tras confirmar la importación.
 - Pasaron 30 pruebas Playwright. WebView2 comprobó la actualización v15 a v16, la conservación de los registros anteriores, la cuadrícula de calendario y la persistencia del formato CSV.
 
+## 0.1.1 — Entrenamiento y actualizaciones
+
+- El icono Prisma y el nombre animado abren Inicio con teclado o ratón. La onda permanece activa al navegar y respeta la reducción de movimiento.
+- El importador copia las sesiones de un plan de Alpha Progression a las fechas elegidas. Guarda el origen en la migración 0017 y deduplica las importaciones iguales. Queda por verificar el mapeo con un archivo exportado de una cuenta real.
+- Xenon consulta las versiones estables de GitHub y pide confirmación para descargar. La comprobación manual se encuentra en Configuración. El actualizador de Tauri requiere una compilación con clave pública y una versión publicada con instalador firmado y manifiesto según el [procedimiento de publicación](docs/UPDATES.md).
+- Pasaron 33 pruebas Playwright en Edge. WebView2 comprobó la migración SQLite de v16 a v17, la navegación con el logo, el aviso de actualización al iniciar con una respuesta de GitHub simulada y la persistencia de las sesiones importadas y de la versión omitida.
+
 ## Siguiente tarea
 
 Validar el puente con un entorno Supabase de Oganesson autorizado y una cuenta real. Para automatizar gastos, comprobar la cobertura de un proveedor de información de cuentas autorizado cuando se conozca el banco. Implementar Diario y continuar con el Panel de vida.

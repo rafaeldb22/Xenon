@@ -1,5 +1,11 @@
 # Cambios de Xenon
 
+## 0.1.1 — Entrenamiento y actualizaciones
+
+- El icono Prisma y el nombre animado abren Inicio. La onda sigue al pulsarlos y respeta la preferencia del sistema de reducir movimiento.
+- Entrenamiento importa planes CSV de Alpha Progression, permite asignar cada sesión a un día y copiar entre 1 y 12 semanas. Conserva el origen de las sesiones y evita duplicados al repetir una importación.
+- Xenon consulta nuevas versiones estables de GitHub al abrirse y pide confirmación antes de descargar. Configuración ofrece una comprobación manual. La instalación integrada está disponible para compilaciones con clave pública y versiones publicadas con instalador firmado.
+
 ## En desarrollo — Panel de vida
 
 - Calendario con vistas de año, mes y semana, horas visuales y agenda del día. La consulta de Oganesson abarca el periodo visible tras vincular una cuenta y desplegar el puente.

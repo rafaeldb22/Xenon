@@ -2,7 +2,7 @@
 
 [![Descargar Xenon para Windows](https://img.shields.io/badge/Descargar%20Xenon-Windows%20x64-7157C8?style=for-the-badge)](https://github.com/rafaeldb22/Xenon/releases/latest/download/Xenon.exe)
 
-Aplicación de escritorio personal y local para organizar el día, el conocimiento y los proyectos. La versión 0.1.0 establece la navegación, la configuración, los temas y el almacenamiento de escritorio.
+Aplicación de escritorio personal y local para organizar el día, el conocimiento y los proyectos.
 
 ## Vista previa web
 
@@ -26,6 +26,8 @@ npm run tauri -- dev
 
 Para generar el ejecutable de Windows usa `npm run tauri -- build --no-bundle` y abre `src-tauri/target/release/xenon.exe`. Xenon se ejecuta como aplicación gráfica en Windows, también en compilaciones de depuración. La aplicación guarda sus preferencias y su agenda en `%LOCALAPPDATA%\app.xenon.personal\xenon.sqlite3`.
 
+Xenon comprueba las versiones estables de GitHub al abrirse después de la configuración inicial. Antes de descargar, puedes aceptar, posponer el aviso u omitir esa versión concreta. **Configuración → Actualizaciones** permite volver a buscarla. Las versiones portátiles se abren desde el ejecutable descargado. Consulta [cómo publicar instaladores para el actualizador](docs/UPDATES.md).
+
 ## Pruebas
 
 ```powershell
@@ -39,6 +41,10 @@ También se puede usar Edge instalado asignando `$env:XENON_BROWSER_CHANNEL = 'm
 ## Oganesson TakeNotes
 
 El intercambio local de agenda se abre desde Calendario. Consulta [el contrato JSON](docs/OGANESSON.md) para conectar la otra aplicación.
+
+## Alpha Progression
+
+Exporta el plan de entrenamiento como CSV en Alpha Progression. En **Salud → Entrenamiento → Importar plan de Alpha Progression**, selecciona el archivo. Asocia las columnas de sesión y ejercicio y, si están disponibles, las de plan, series, repeticiones y peso. Revisa la vista previa, asigna los días y elige cuántas semanas quieres copiar. Las sesiones se guardan en local como previstas. Puedes volver a importar el mismo plan para las mismas fechas sin duplicarlas.
 
 ## Finanzas locales
 

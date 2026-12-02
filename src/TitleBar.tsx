@@ -8,18 +8,9 @@ const windows = desktop && /\bWindows\b/i.test(navigator.userAgent)
 const appWindow = windows ? getCurrentWindow() : undefined
 
 export function TitleBar({ children, actions }: { children: React.ReactNode; actions: React.ReactNode }) {
-  const [paused, setPaused] = useState(false)
-  const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [maximized, setMaximized] = useState(false)
   const [focused, setFocused] = useState(true)
   const [error, setError] = useState(false)
-
-  useEffect(() => {
-    const preference = matchMedia('(prefers-reduced-motion: reduce)')
-    const update = () => setReduced(preference.matches)
-    preference.addEventListener('change', update)
-    return () => preference.removeEventListener('change', update)
-  }, [])
 
   useEffect(() => {
     const window = appWindow
@@ -46,14 +37,12 @@ export function TitleBar({ children, actions }: { children: React.ReactNode; act
 
   return (
     <header className="topbar" data-window-inactive={!focused}>
-      <div className="topbar-brand">
+      <a href="#inicio" className="topbar-brand" aria-label="Ir a Inicio" title="Ir a Inicio">
         <BrandMark />
-        <button type="button" className="wave-title" aria-label="Animación del nombre Xenon" aria-pressed={!paused && !reduced}
-          disabled={reduced} title={paused ? 'Reanudar animación del nombre' : 'Pausar animación del nombre'}
-          data-paused={paused} onClick={() => setPaused(value => !value)}>
-          {'xenon'.split('').map((letter, index) => <span key={index} aria-hidden="true">{letter}</span>)}
-        </button>
-      </div>
+        <span className="wave-title" aria-hidden="true">
+          {'xenon'.split('').map((letter, index) => <span key={index}>{letter}</span>)}
+        </span>
+      </a>
       <div className="topbar-tools">{children}</div>
       <div className="topbar-drag" data-tauri-drag-region={windows ? '' : undefined} aria-hidden="true" />
       <div className="topbar-actions">{actions}</div>

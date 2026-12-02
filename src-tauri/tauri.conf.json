@@ -1,6 +1,6 @@
 {
   "productName": "Xenon",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "identifier": "app.xenon.personal",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -11,9 +11,10 @@
   "app": {
     "windows": [{ "label": "main", "title": "Xenon", "width": 1280, "height": 800, "minWidth": 390, "minHeight": 480 }],
     "security": {
-      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost https://otjmapexdxndreozjhfn.supabase.co wss://otjmapexdxndreozjhfn.supabase.co; style-src 'self'; font-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'",
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost https://api.github.com https://otjmapexdxndreozjhfn.supabase.co wss://otjmapexdxndreozjhfn.supabase.co; style-src 'self'; font-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'",
       "capabilities": []
     }
   },
-  "bundle": { "active": false }
+  "bundle": { "active": false },
+  "plugins": { "updater": { "pubkey": "", "requireSignedVersion": true } }
 }

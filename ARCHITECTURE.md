@@ -1,5 +1,9 @@
 # Arquitectura
 
+La importación de Alpha Progression analiza el CSV en local y guarda las sesiones confirmadas en una transacción. La migración 0017 añade el origen de la sesión a SQLite. Un identificador derivado de la fecha y del contenido evita duplicar una sesión al repetir la misma importación.
+
+La comprobación de versiones consulta la API pública de GitHub sin credenciales. Rust limita las descargas a la versión que se ofrece en el repositorio oficial. El actualizador de Tauri verifica la firma y la versión del instalador antes de ejecutarlo.
+
 ## Aplicación
 
 La capa visual utiliza React, TypeScript estricto y Vite. CSS con tokens controla los temas y la cuadrícula de 12 columnas. Inter y Fraunces se empaquetan localmente con Fontsource, con licencia OFL. Lucide proporciona los iconos.

@@ -1,5 +1,34 @@
 import { expect, test } from '@playwright/test'
 
+test('importa un plan Alpha con días asignados, repite la semana y evita duplicados', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-02T08:30:00Z'))
+  await page.goto('/#salud')
+  await page.getByRole('button', { name: 'Omitir' }).click()
+  const workouts = page.getByRole('region', { name: 'Entrenamiento' })
+  await workouts.getByText('Importar plan de Alpha Progression', { exact: true }).click()
+  await workouts.getByLabel('CSV de Alpha Progression').setInputFiles({
+    name: 'plan.csv', mimeType: 'text/csv',
+    buffer: Buffer.from('Plan;Día;Ejercicio;Series;Repeticiones;Peso\nFuerza;Lunes;Press banca;3;8;42,5\nFuerza;Pierna;Sentadilla;4;8–12;65'),
+  })
+  await workouts.getByRole('button', { name: 'Previsualizar rutina' }).click()
+  await expect(workouts.getByLabel('Día para Lunes')).toHaveValue('0')
+  const submit = workouts.getByRole('button', { name: 'Importar sesiones previstas' })
+  await expect(submit).toBeDisabled()
+  await workouts.getByLabel('Día para Pierna').selectOption({ label: 'Miércoles' })
+  await workouts.getByLabel('Lunes de la primera semana').fill('2026-11-30')
+  await workouts.getByLabel('Semanas que se copiarán').fill('2')
+  await submit.click()
+  await expect(workouts.getByText('4 sesiones añadidas · 0 ya estaban en el plan.')).toBeVisible()
+  await expect(workouts.getByText('Press banca · 3 series · 8 repeticiones · 42,5 kg')).toBeVisible()
+  await expect(workouts.getByText(/Sentadilla.*8–12.*65 kg/)).toBeVisible()
+  await expect(workouts.getByText(/Previsto · Alpha Progression/)).toHaveCount(2)
+  await submit.click()
+  await expect(workouts.getByText('0 sesiones añadidas · 4 ya estaban en el plan.')).toBeVisible()
+  await page.reload()
+  await workouts.getByRole('button', { name: 'Semana siguiente de entrenamiento' }).click()
+  await expect(workouts.getByText('Press banca · 3 series · 8 repeticiones · 42,5 kg')).toBeVisible()
+})
+
 test('planifica, completa y consulta un entrenamiento con ejercicios', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-02T08:30:00Z'))
   await page.goto('/#salud')

@@ -20,6 +20,7 @@ import { Goals } from './goals/Goals'
 import { Habits } from './habits/Habits'
 import { Priorities } from './priorities/Priorities'
 import { TitleBar } from './TitleBar'
+import { UpdatePrompt, UpdateSettings, useXenonUpdates } from './updates'
 import { BrandMark } from './BrandMark'
 import { Dashboard } from './Dashboard'
 import { defaults, desktop, readSettings, saveSettings, themes } from './settings'
@@ -98,6 +99,7 @@ function App() {
   const [error, setError] = useState('')
   const [status, setStatus] = useState('')
   const setup = settings?.setupDone === false
+  const updates = useXenonUpdates(settings?.setupDone === true)
 
   useEffect(() => {
     readSettings().then(value => {
@@ -112,7 +114,7 @@ function App() {
       setStatus('')
     }
     const shortcut = (event: KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && settings?.setupDone) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && settings?.setupDone && !updates.release) {
         event.preventDefault()
         setPalette(open => !open)
       }
@@ -123,7 +125,7 @@ function App() {
       window.removeEventListener('hashchange', navigate)
       window.removeEventListener('keydown', shortcut)
     }
-  }, [settings?.setupDone])
+  }, [settings?.setupDone, updates.release])
 
   async function persist(value: Settings, message = '') {
     setSaving(true)
@@ -203,6 +205,7 @@ function App() {
                     <button className="primary" disabled={saving}>Guardar cambios</button>
                   </form>
                   <AccountCard connection={oganesson} />
+                  <UpdateSettings updates={updates} />
                   <section className="card widget storage"><h2>Almacenamiento</h2><p>{desktop ? 'Base de datos SQLite en este dispositivo.' : 'Vista previa web. Las preferencias se guardan en este navegador.'}</p></section></>
               )}
             </main>
@@ -220,6 +223,7 @@ function App() {
         <Setup draft={draft} change={setDraft} saving={saving} error={error} finish={value => void persist({ ...value, setupDone: true })} />
       )}
       {palette && <Palette close={() => setPalette(false)} />}
+      {updates.release && !palette && <UpdatePrompt release={updates.release} close={updates.close} />}
     </div>
   )
 }

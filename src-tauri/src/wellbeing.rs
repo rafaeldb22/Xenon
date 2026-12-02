@@ -23,6 +23,14 @@ pub struct Workout {
     status: String,
     minutes: Option<i64>,
     exercises: Vec<Exercise>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    source: Option<WorkoutSource>,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+enum WorkoutSource {
+    AlphaProgression,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -47,7 +55,7 @@ pub fn read_workouts(database: State<'_, Database>, first: String, last: String)
     let connection = database.0.lock().map_err(|_| ERROR)?;
     if !valid_window(&connection, &first, &last) { return Err("Intervalo no válido"); }
     let mut statement = connection.prepare(
-        "SELECT id, day, title, status, minutes, exercises FROM workout_sessions
+        "SELECT id, day, title, status, minutes, exercises, source IS NOT NULL FROM workout_sessions
          WHERE day BETWEEN ?1 AND ?2 ORDER BY day DESC, rowid DESC",
     ).map_err(|_| ERROR)?;
     let rows = statement.query_map(params![first, last], |row| {
@@ -56,6 +64,7 @@ pub fn read_workouts(database: State<'_, Database>, first: String, last: String)
             id: row.get(0)?, day: row.get(1)?, title: row.get(2)?, status: row.get(3)?, minutes: row.get(4)?,
             exercises: serde_json::from_str(&json).map_err(|error|
                 rusqlite::Error::FromSqlConversionFailure(5, Type::Text, Box::new(error)))?,
+            source: row.get::<_, bool>(6)?.then_some(WorkoutSource::AlphaProgression),
         })
     }).map_err(|_| ERROR)?;
     rows.collect::<Result<Vec<_>, _>>().map_err(|_| ERROR)
@@ -63,20 +72,8 @@ pub fn read_workouts(database: State<'_, Database>, first: String, last: String)
 
 #[tauri::command]
 pub fn save_workout(database: State<'_, Database>, mut workout: Workout, editing: bool) -> Result<(), &'static str> {
-    workout.title = workout.title.trim().into();
     let connection = database.0.lock().map_err(|_| ERROR)?;
-    if !valid_id(&workout.id) || !day_is_valid(&connection, &workout.day)
-        || workout.title.is_empty() || !valid_text(&workout.title, 120)
-        || !matches!(workout.status.as_str(), "planned" | "completed" | "rest")
-        || workout.minutes.is_some_and(|minutes| !(1..=1440).contains(&minutes))
-        || (workout.status == "rest" && (workout.minutes.is_some() || !workout.exercises.is_empty()))
-        || workout.exercises.len() > 25
-        || workout.exercises.iter().any(|exercise| exercise.name.trim().is_empty()
-            || !valid_text(&exercise.name, 100)
-            || exercise.sets.is_some_and(|sets| !(1..=200).contains(&sets))
-            || exercise.reps.is_some_and(|reps| !(1..=1000).contains(&reps))
-            || exercise.grams.is_some_and(|grams| !(0..=2_000_000).contains(&grams)))
-    { return Err("Sesión no válida"); }
+    validate_workout(&connection, &mut workout)?;
 
     let json = serde_json::to_string(&workout.exercises).map_err(|_| ERROR)?;
     let sql = if editing {
@@ -131,4 +128,47 @@ pub fn delete_mood(database: State<'_, Database>, day: String) -> Result<(), &'s
     if !day_is_valid(&connection, &day) { return Err("Fecha no válida"); }
     connection.execute("DELETE FROM mood_entries WHERE day = ?1", [day]).map_err(|_| ERROR)?;
     Ok(())
+}
+
+fn validate_workout(connection: &rusqlite::Connection, workout: &mut Workout) -> Result<(), &'static str> {
+    workout.title = workout.title.trim().into();
+    if !valid_id(&workout.id) || !day_is_valid(connection, &workout.day)
+        || workout.title.is_empty() || !valid_text(&workout.title, 120)
+        || !matches!(workout.status.as_str(), "planned" | "completed" | "rest")
+        || workout.minutes.is_some_and(|minutes| !(1..=1440).contains(&minutes))
+        || (workout.status == "rest" && (workout.minutes.is_some() || !workout.exercises.is_empty()))
+        || workout.exercises.len() > 25
+        || workout.exercises.iter().any(|exercise| exercise.name.trim().is_empty()
+            || !valid_text(&exercise.name, 100)
+            || exercise.sets.is_some_and(|sets| !(1..=200).contains(&sets))
+            || exercise.reps.is_some_and(|reps| !(1..=1000).contains(&reps))
+            || exercise.grams.is_some_and(|grams| !(0..=2_000_000).contains(&grams)))
+    { return Err("Sesión no válida"); }
+
+    Ok(())
+}
+
+#[tauri::command]
+pub fn import_workout_plan(database: State<'_, Database>, mut sessions: Vec<Workout>) -> Result<usize, &'static str> {
+    if !(1..=168).contains(&sessions.len()) { return Err("Número de sesiones no válido"); }
+    let mut connection = database.0.lock().map_err(|_| ERROR)?;
+    for item in &mut sessions {
+        if item.status != "planned" { return Err("Solo se pueden importar sesiones previstas"); }
+        validate_workout(&connection, item)?;
+    }
+    let transaction = connection.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
+        .map_err(|_| ERROR)?;
+    let mut added = 0;
+    {
+        let mut insert = transaction.prepare(
+            "INSERT INTO workout_sessions (id, day, title, status, minutes, exercises, source)
+             VALUES (?1, ?2, ?3, 'planned', ?4, ?5, 'alpha-progression') ON CONFLICT(id) DO NOTHING",
+        ).map_err(|_| ERROR)?;
+        for item in sessions {
+            let exercises = serde_json::to_string(&item.exercises).map_err(|_| ERROR)?;
+            added += insert.execute(params![item.id, item.day, item.title, item.minutes, exercises]).map_err(|_| ERROR)?;
+        }
+    }
+    transaction.commit().map_err(|_| ERROR)?;
+    Ok(added)
 }
