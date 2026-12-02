@@ -8,6 +8,7 @@ import '@fontsource/fraunces/600.css'
 import './styles.css'
 import { createRoot } from 'react-dom/client'
 import { calendarDetails, useClock } from './calendar'
+import { Agenda } from './agenda/Agenda'
 import { Dashboard } from './Dashboard'
 import { defaults, desktop, readSettings, saveSettings, themes } from './settings'
 import type { Settings } from './settings'
@@ -72,7 +73,8 @@ function Palette({ close }: { close: () => void }) {
 }
 
 function App() {
-  const date = calendarDetails(useClock())
+  const now = useClock()
+  const date = calendarDetails(now)
   const [settings, setSettings] = useState<Settings | null>(null)
   const [draft, setDraft] = useState(defaults)
   const [page, setPage] = useState(currentPage)
@@ -161,14 +163,14 @@ function App() {
           </header>
 
           <div className="workspace-body">
-            <main id="contenido">
+            <main id="contenido" key={page}>
               {error && <p className="alert" role="alert">{error}</p>}
               {status && <p className="notice" role="status">{status}</p>}
               {!settings && !error && <p role="status">Abriendo Xenon…</p>}
-              {settings && (page === 'inicio' || page === 'hoy') && <Dashboard name={settings.name} date={date.label} week={date.week} today={page === 'hoy'} />}
+              {settings && (page === 'inicio' || page === 'hoy') && <Dashboard name={settings.name} date={date.label} week={date.week} today={page === 'hoy'} agenda={<Agenda today={date.local} now={now.getTime()} />} />}
               {settings && page === 'calendario' && (
                 <><header className="page-heading"><p className="date">{date.label} · Semana {date.week}</p><h1>Calendario</h1></header>
-                  <section className="card widget"><h2><CalendarDays size={16} /> Agenda local</h2><p>La gestión de eventos está prevista para el Panel de vida.</p></section></>
+                  <Agenda today={date.local} now={now.getTime()} full /></>
               )}
               {settings && page === 'configuracion' && (
                 <><header className="page-heading"><h1>Configuración</h1></header>
@@ -180,8 +182,8 @@ function App() {
                   <section className="card widget storage"><h2>Almacenamiento</h2><p>{desktop ? 'Base de datos SQLite en este dispositivo.' : 'Vista previa web. Las preferencias se guardan en este navegador.'}</p></section></>
               )}
             </main>
-            {settings?.assistantVisible && (
-              <aside className="assistant" aria-label="Xenon AI">
+            {settings && (
+              <aside className="assistant" aria-label="Xenon AI" hidden={!settings.assistantVisible} aria-hidden={!settings.assistantVisible} inert={!settings.assistantVisible}>
                 <h2><Sparkles size={16} /> Xenon AI</h2>
                 <div className="assistant-status"><span /> Sin proveedor configurado</div>
                 <p>El asistente estará disponible cuando se habilite un proveedor de IA.</p>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-const zone = 'Europe/Madrid'
+export const zone = 'Europe/Madrid'
 const dayMs = 86_400_000
 
 export function useClock() {
@@ -23,5 +23,5 @@ export function calendarDetails(now: Date) {
   thursday.setUTCDate(day.getUTCDate() + 4 - (day.getUTCDay() || 7))
   const week = Math.floor((thursday.getTime() - Date.UTC(thursday.getUTCFullYear(), 0, 1)) / dayMs / 7) + 1
   const label = new Intl.DateTimeFormat('es-ES', { timeZone: zone, weekday: 'long', month: 'long', day: 'numeric' }).format(now)
-  return { label, week, day: elapsed + 1, total, remaining: total - elapsed - 1, percent: Math.floor((elapsed + 1) / total * 100) }
+  return { local, label, week, day: elapsed + 1, total, remaining: total - elapsed - 1, percent: Math.floor((elapsed + 1) / total * 100) }
 }

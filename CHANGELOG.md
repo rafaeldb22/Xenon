@@ -1,5 +1,11 @@
 # Cambios de Xenon
 
+## En desarrollo — Panel de vida
+
+- Agenda local con alta, edición, cancelación y borrado. Calendario permite navegar por fecha y las tarjetas de Inicio y Hoy muestran los eventos del día.
+- Migración SQLite para eventos y manejo de fechas en Europe/Madrid.
+- Animaciones breves de navegación, diálogos y paneles, con soporte de movimiento reducido.
+
 ## 0.1.0 — Fundamentos
 
 - Navegación entre Inicio, Hoy, Calendario y Configuración mediante enlaces y la paleta Ctrl+K.

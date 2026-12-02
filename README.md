@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Abre http://127.0.0.1:1420. La vista web guarda las preferencias en el navegador y es independiente de la base de datos de escritorio.
+Abre http://127.0.0.1:1420. La vista web guarda las preferencias y los eventos en el navegador y es independiente de la base de datos de escritorio.
 
 ## Escritorio en Windows
 
@@ -22,7 +22,7 @@ npm ci
 npm run tauri -- dev
 ```
 
-Para compilar un ejecutable de desarrollo, usa `npm run tauri -- build --debug --no-bundle`. La aplicación guarda sus preferencias en `%LOCALAPPDATA%\app.xenon.personal\xenon.sqlite3`.
+Para compilar un ejecutable de desarrollo, usa `npm run tauri -- build --debug --no-bundle`. La aplicación guarda sus preferencias y su agenda en `%LOCALAPPDATA%\app.xenon.personal\xenon.sqlite3`.
 
 ## Pruebas
 

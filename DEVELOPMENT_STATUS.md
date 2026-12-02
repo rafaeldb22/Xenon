@@ -8,6 +8,13 @@
 - Verificación del 2 de diciembre de 2026. Compilación TypeScript/Vite y compilación Tauri para Windows correctas. Siete pruebas de Playwright en Edge cubren la persistencia web, el asistente inicial, la búsqueda por teclado, los cinco temas y los cinco tamaños de ventana. Una prueba nativa de WebView2 con perfil aislado verificó el asistente inicial, la escritura en SQLite y la recuperación del nombre y el tema tras reiniciar.
 - La compilación genera un ejecutable de desarrollo. El instalador, las copias de seguridad y el modo demostración quedan pendientes.
 
+## 0.2 — Primer incremento del Panel de vida
+
+- Agenda local disponible en Calendario, Inicio y Hoy. Permite crear, editar, cancelar y borrar eventos, y consultar otros días desde Calendario.
+- Entrada y presentación en hora de Madrid. Los eventos que cruzan medianoche aparecen en ambos días. Se pide elegir otra hora si la introducida se repite o no existe por un cambio horario.
+- Animaciones de navegación, diálogos, panel lateral y controles. Se respeta `prefers-reduced-motion`.
+- Diez pruebas Playwright en Edge cubren la agenda, los cambios de hora, las animaciones y los flujos anteriores. Compilaciones TypeScript/Vite y Tauri para Windows correctas. La prueba nativa de WebView2 conservó nombre y tema al migrar una base SQLite v1 y verificó creación, persistencia tras reiniciar, edición y borrado en la base v2.
+
 ## Siguiente tarea
 
-Implementar agenda local como primer módulo de la versión 0.2. Añadir una migración compatible y operaciones para crear, editar y eliminar eventos, con zona horaria explícita. Alimentar la tarjeta Agenda de hoy en Inicio y Hoy desde los registros reales. Probar alta, edición, borrado y persistencia sin recurrencia ni integraciones en el primer incremento.
+Implementar Las 3 de hoy. Guardar hasta tres prioridades por fecha local de Madrid, permitir editarlas y completarlas desde Inicio y Hoy y consultar el historial. Calcular el progreso diario a partir de las prioridades introducidas.

@@ -144,3 +144,62 @@ dialog::backdrop { background: #070810a8; }
   .assistant { flex: auto; order: -1; border-left: 0; border-bottom: 1px solid var(--border); }
 }
 @media (max-width: 500px) { .widget { grid-column: 1 / -1; } .topbar { gap: 5px; padding-inline: 9px; } }
+
+.agenda-heading, .agenda-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.agenda-heading { justify-content: space-between; }
+.agenda-controls { margin-top: 15px; }
+.agenda-controls input, .event-fields textarea {
+  color: var(--text);
+  background: var(--field);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 7px 9px;
+  font: inherit;
+}
+.add-event { display: inline-flex; align-items: center; gap: 4px; padding: 5px 8px; font-size: 12px; }
+.event-list { display: grid; list-style: none; padding: 0; gap: 4px; margin: 12px 0 0; }
+.event-item { min-width: 0; border-inline-start: 3px solid var(--accent); border-radius: 4px; }
+.event-item[data-color="green"] { border-color: var(--good); }
+.event-item[data-color="blue"] { border-color: #5894eb; }
+.event-item[data-color="amber"] { border-color: #b98531; }
+.event-summary {
+  width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px;
+  border: 0; background: transparent; padding: 7px 9px; color: var(--text);
+  text-align: left; border-radius: 4px; overflow-wrap: anywhere;
+}
+.event-summary:hover { background: var(--field); }
+.event-meta, .event-time, .event-fields small { color: var(--muted); font-size: 12px; }
+.agenda-full .event-summary { grid-template-columns: minmax(7rem, max-content) minmax(0, 1fr); align-items: baseline; column-gap: 14px; }
+.agenda-full .event-meta { grid-column: 2; }
+.event-fields { padding: 0; border: 0; min-width: 0; }
+.event-fields textarea { width: 100%; resize: vertical; }
+.event-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.event-fields .event-cancelled { display: flex; align-items: center; }
+.event-cancelled input { width: auto; min-height: auto; }
+.event-delete { color: var(--danger); }
+.event-actions .event-delete:first-child { margin-right: auto; }
+@media (max-width: 460px) {
+  .event-dates, .agenda-full .event-summary { grid-template-columns: minmax(0, 1fr); }
+  .agenda-full .event-meta { grid-column: 1; }
+  .event-actions { flex-wrap: wrap; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .app { --motion: 170ms; --ease: cubic-bezier(.2, .7, .3, 1); }
+  .shell { transition: grid-template-columns var(--motion) var(--ease); }
+  .nav-group a, .icon-button, .event-summary, .primary, .secondary {
+    transition: background-color var(--motion) var(--ease), color var(--motion) var(--ease);
+  }
+  main { animation: view-in var(--motion) var(--ease) both; }
+  dialog[open] { animation: dialog-in var(--motion) var(--ease) both; }
+  dialog[open]::backdrop { animation: backdrop-in var(--motion) var(--ease) both; }
+  .assistant {
+    transition: opacity var(--motion) var(--ease), transform var(--motion) var(--ease),
+      display var(--motion) allow-discrete;
+  }
+  .assistant[hidden] { opacity: 0; transform: translateX(6px); }
+  @starting-style { .assistant:not([hidden]) { opacity: 0; transform: translateX(6px); } }
+  @keyframes view-in { from { opacity: 0; translate: 0 5px; } to { opacity: 1; translate: 0 0; } }
+  @keyframes dialog-in { from { opacity: 0; transform: translateY(6px) scale(.99); } to { opacity: 1; transform: none; } }
+  @keyframes backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+}
