@@ -429,3 +429,18 @@ dialog::backdrop { background: #070810a8; }
   .topbar-actions { margin-right: 0; }
   .window-controls button { width: 34px; }
 }
+
+.reading-list .finance-budget-bar { margin: 8px 0; }
+.reading-list .goal-history { margin-top: 7px; }
+.bookshelf { display: flex; flex-wrap: wrap; gap: 5px; list-style: none; padding: 0 0 6px; margin: 12px 0; border-bottom: 2px solid var(--border); }
+.bookshelf li {
+  --spine: #7053ad;
+  display: grid; place-items: center; width: 29px; height: 103px; padding: 6px;
+  color: #fff; background: var(--spine); border: 1px solid #ffffff24; border-radius: 4px 4px 2px 2px;
+  writing-mode: vertical-rl; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 10px;
+}
+.bookshelf [data-color="blue"] { --spine: #416d9a; }
+.bookshelf [data-color="green"] { --spine: #397454; }
+.bookshelf [data-color="amber"] { --spine: #93612d; }
+.bookshelf [data-color="rose"] { --spine: #934b72; }
+.bookshelf .bookshelf-empty { color: transparent; background: var(--field); border: 1px dashed var(--border); }

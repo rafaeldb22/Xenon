@@ -2,6 +2,8 @@
 
 ## En desarrollo — Panel de vida
 
+- Lectura y Libros del año con seguimiento de páginas, sesiones, notas, valoraciones, meta anual y estantería en Inicio.
+
 - Barra superior compacta con controles de ventana en Windows y una onda que recorre el nombre Xenon. La animación se puede pausar y respeta la reducción de movimiento.
 
 - Entrenamiento con sesiones previstas y realizadas, descanso, edición semanal y ejercicios con series, repeticiones y peso.

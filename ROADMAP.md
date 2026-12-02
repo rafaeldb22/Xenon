@@ -3,7 +3,7 @@
 | Versión | Alcance |
 | --- | --- |
 | 0.1 | Fundamentos de escritorio, configuración inicial, temas, navegación y migraciones SQLite. |
-| 0.2 | Panel de vida. Agenda local, prioridades, hábitos diarios, objetivos por hitos y finanzas locales con reglas de categorización disponibles. Finanzas incluye gastos recurrentes. Salud registra sueño, pasos, agua, sesiones de entrenamiento y ánimo. Los próximos incrementos incluyen lectura, diario, rutinas reutilizables, frecuencias adicionales de hábitos y personalización. |
+| 0.2 | Panel de vida. Agenda local, prioridades, hábitos diarios, objetivos por hitos y finanzas locales con reglas de categorización disponibles. Finanzas incluye gastos recurrentes. Salud registra sueño, pasos, agua, sesiones de entrenamiento y ánimo. Lectura registra avances y sesiones y muestra la estantería anual. Los próximos incrementos incluyen diario, rutinas reutilizables, frecuencias adicionales de hábitos y personalización. |
 | 0.3 | Tareas, proyectos, calendario avanzado, universidad, concentración, bandeja de entrada y búsqueda. |
 | 0.4 | Segundo cerebro, documentos Markdown, editor, wikilinks, backlinks, grafo e indexación. |
 | 0.5 | Asistente, proveedores, enrutador, memoria, permisos y recuperación de contexto. |

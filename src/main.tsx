@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Activity, CalendarDays, ChevronRight, House, PanelLeftClose, PanelLeftOpen, PanelRight, Search, Settings2, Sparkles, Sun, Wallet, X } from 'lucide-react'
+import { Activity, BookOpen, CalendarDays, ChevronRight, House, PanelLeftClose, PanelLeftOpen, PanelRight, Search, Settings2, Sparkles, Sun, Wallet, X } from 'lucide-react'
 import '@fontsource/inter/400.css'
 import '@fontsource/inter/500.css'
 import '@fontsource/inter/600.css'
@@ -11,6 +11,7 @@ import { calendarDetails, useClock } from './calendar'
 import { Agenda } from './agenda/Agenda'
 import { useOganessonAccount } from './oganesson/connection'
 import { AccountCard } from './oganesson/AccountCard'
+import { Reading } from './reading/Reading'
 import { MoodLog } from './wellbeing/MoodLog'
 import { Workouts } from './wellbeing/Workouts'
 import { Health } from './health/Health'
@@ -30,6 +31,7 @@ const sections = [
   { id: 'calendario', title: 'Calendario', icon: CalendarDays, group: 'General' },
   { id: 'finanzas', title: 'Finanzas', icon: Wallet, group: 'Vida personal' },
   { id: 'salud', title: 'Salud', icon: Activity, group: 'Vida personal' },
+  { id: 'lectura', title: 'Lectura', icon: BookOpen, group: 'Vida personal' },
   { id: 'configuracion', title: 'Configuración', icon: Settings2, group: 'Sistema' },
 ] as const
 
@@ -183,7 +185,7 @@ function App() {
               {error && <p className="alert" role="alert">{error}</p>}
               {status && <p className="notice" role="status">{status}</p>}
               {!settings && !error && <p role="status">Abriendo Xenon…</p>}
-              {settings && (page === 'inicio' || page === 'hoy') && <Dashboard name={settings.name} date={date.label} week={date.week} today={page === 'hoy'} agenda={<Agenda connection={oganesson} today={date.local} now={now.getTime()} />} priorities={<Priorities today={date.local} />} habits={<Habits today={date.local} />} goals={<Goals today={date.local} />} finance={<Finance today={date.local} />} health={<Health today={date.local} />} workouts={<Workouts today={date.local} />} mood={<MoodLog today={date.local} />} />}
+              {settings && (page === 'inicio' || page === 'hoy') && <Dashboard name={settings.name} date={date.label} week={date.week} today={page === 'hoy'} agenda={<Agenda connection={oganesson} today={date.local} now={now.getTime()} />} priorities={<Priorities today={date.local} />} habits={<Habits today={date.local} />} goals={<Goals today={date.local} />} finance={<Finance today={date.local} />} health={<Health today={date.local} />} workouts={<Workouts today={date.local} />} mood={<MoodLog today={date.local} />} reading={<Reading today={date.local} />} />}
               {settings && page === 'calendario' && (
                 <><header className="page-heading"><p className="date">{date.label} · Semana {date.week}</p><h1>Calendario</h1></header>
                   <Agenda connection={oganesson} today={date.local} now={now.getTime()} full /></>
@@ -193,6 +195,9 @@ function App() {
               )}
               {settings && page === 'salud' && (
                 <><header className="page-heading"><h1>Salud</h1></header><div className="dashboard wellbeing-page"><Health today={date.local} full /><Workouts today={date.local} full /><MoodLog today={date.local} full /></div></>
+              )}
+              {settings && page === 'lectura' && (
+                <><header className="page-heading"><h1>Lectura</h1></header><div className="dashboard"><Reading today={date.local} full /></div></>
               )}
               {settings && page === 'configuracion' && (
                 <><header className="page-heading"><h1>Configuración</h1></header>

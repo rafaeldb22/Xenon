@@ -75,6 +75,12 @@
 - El nombre sigue el patrón de onda por letras de Oganesson. Se pausa al pulsarlo y queda estático con la preferencia del sistema de reducir movimiento.
 - Pasaron 27 pruebas Playwright en Edge. WebView2 comprobó maximizar, restaurar, minimizar, cerrar, la acción del doble clic y abrir el buscador.
 
+## Lectura y Libros del año
+
+- Lectura permite registrar un libro, editar autor, fechas, notas y valoración y guardar sesiones con página y duración opcional. Se puede deshacer la última sesión para corregir un avance o la finalización.
+- Inicio permite registrar el avance y actualiza la estantería al completar un libro. Lectura permite consultar años anteriores. El ritmo se calcula cuando existen sesiones en fechas distintas. Las páginas anuales corresponden a sesiones registradas.
+- La migración 0015 añade libros, sesiones y meta anual a SQLite. Pasaron 28 pruebas Playwright en Edge. WebView2 comprobó la actualización v14 a v15 y la persistencia de la meta, la sesión y la estantería después de reiniciar.
+
 ## Siguiente tarea
 
-Implementar Lectura y Libros del año, y continuar con Diario y el resto del Panel de vida. Quedan pendientes las rutinas reutilizables y la evolución histórica por ejercicio. Retomar la vinculación y las pruebas con Oganesson TakeNotes al final del desarrollo.
+Implementar Diario y continuar con el Panel de vida. Quedan pendientes las portadas y los vínculos a notas del Segundo cerebro, las rutinas reutilizables y la evolución histórica por ejercicio. Retomar la vinculación y las pruebas con Oganesson TakeNotes al final del desarrollo.
