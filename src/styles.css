@@ -271,3 +271,23 @@ dialog::backdrop { background: #070810a8; }
   .habit-list li { grid-template-columns: minmax(0, 1fr) auto; }
   .habit-days { grid-row: 2; grid-column: 1 / -1; }
 }
+
+.goals { grid-column: 1 / -1; }
+.goal-list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 12px; }
+.goal-item { display: grid; gap: 7px; border-top: 1px solid var(--border); padding-top: 10px; }
+.goal-item h3 { margin: 0 0 3px; font-size: 15px; overflow-wrap: anywhere; }
+.goal-item small, .goal-caption span { color: var(--muted); font-size: 11px; }
+.goal-item > button { justify-self: start; font-size: 12px; }
+.goal-caption, .goal-progress-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.goal-meter { position: relative; }
+.goal-meter progress { display: block; width: 100%; height: 7px; accent-color: var(--accent); }
+.goal-marker { position: absolute; top: -2px; height: 11px; width: 2px; background: var(--text); transform: translateX(-50%); }
+.goal-progress-form { align-items: end; }
+.goal-progress-form label { display: grid; gap: 4px; font-size: 12px; }
+.goal-progress-form input { width: 145px; min-height: 34px; padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--field); color: var(--text); }
+.goal-editor .goal-linear { display: flex; gap: 6px; align-items: center; }
+.goal-editor .goal-linear input { width: auto; min-height: auto; accent-color: var(--accent); }
+.goal-history summary { cursor: pointer; font-size: 12px; color: var(--muted); }
+.goal-history summary svg { vertical-align: text-bottom; }
+.goal-history ul { list-style: none; padding: 6px 12px; max-height: 170px; overflow: auto; }
+.goal-history li { display: flex; gap: 12px; justify-content: space-between; padding-block: 4px; font-size: 12px; }

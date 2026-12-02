@@ -35,6 +35,12 @@
 - Los hábitos diarios se crean y renombran desde Inicio y Hoy. Las casillas semanales permiten confirmar o corregir días anteriores a partir de la fecha de inicio. El mapa de 20 semanas, las rachas y el cumplimiento mensual se calculan a partir de los registros.
 - La migración 0005 almacena hábitos y registros en SQLite. El adaptador de vista previa web mantiene sus propios datos. Pasaron 14 pruebas Playwright en Edge y una prueba nativa de WebView2 comprobó la carga del emblema, la migración de v4 a v5 y la persistencia de los hábitos tras reiniciar.
 
+## Emblema geométrico y objetivos
+
+- El emblema conserva la barra, el lazo y la cola de la referencia. La nueva versión utiliza curvas más geométricas, un aro fino y una gama casi monocroma de violeta. La interfaz y los iconos de escritorio utilizan el mismo emblema.
+- Inicio permite crear y editar objetivos numéricos, acumulativos, porcentuales, binarios y de ahorro. Se registra cada cambio, se puede consultar el historial y los tipos compatibles admiten una marca de ritmo lineal.
+- La migración 0006 crea las tablas de objetivos e historial. Los cálculos de ahorro se guardan en céntimos enteros y el adaptador web conserva sus propios datos. Pasaron 16 pruebas Playwright en Edge. WebView2 comprobó la carga del emblema, la migración de v5 a v6 y la persistencia exacta de dos aportaciones de ahorro tras reiniciar.
+
 ## Siguiente tarea
 
-Implementar Objetivos del año. Quedan pendientes las frecuencias semanales y personalizadas de hábitos y sus vínculos con otras métricas. Retomar la vinculación y las pruebas con Oganesson TakeNotes al final del desarrollo.
+Añadir objetivos por hitos y continuar con Finanzas personales. Quedan pendientes las frecuencias semanales y personalizadas de hábitos y sus vínculos con otras métricas. Retomar la vinculación y las pruebas con Oganesson TakeNotes al final del desarrollo.

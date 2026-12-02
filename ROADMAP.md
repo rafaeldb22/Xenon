@@ -3,7 +3,7 @@
 | Versión | Alcance |
 | --- | --- |
 | 0.1 | Fundamentos de escritorio, configuración inicial, temas, navegación y migraciones SQLite. |
-| 0.2 | Panel de vida. Agenda local, prioridades y hábitos diarios implementados en Inicio y Hoy. Siguiente tarea: objetivos. Quedan frecuencias adicionales de hábitos, finanzas, salud, lectura, diario y personalización. |
+| 0.2 | Panel de vida. Agenda local, prioridades, hábitos diarios y objetivos con historial disponibles en Inicio. Siguiente tarea: objetivos por hitos. Quedan frecuencias adicionales de hábitos, finanzas, salud, lectura, diario y personalización. |
 | 0.3 | Tareas, proyectos, calendario avanzado, universidad, concentración, bandeja de entrada y búsqueda. |
 | 0.4 | Segundo cerebro, documentos Markdown, editor, wikilinks, backlinks, grafo e indexación. |
 | 0.5 | Asistente, proveedores, enrutador, memoria, permisos y recuperación de contexto. |

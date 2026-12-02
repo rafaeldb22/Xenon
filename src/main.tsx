@@ -11,6 +11,7 @@ import { calendarDetails, useClock } from './calendar'
 import { Agenda } from './agenda/Agenda'
 import { useOganessonAccount } from './oganesson/connection'
 import { AccountCard } from './oganesson/AccountCard'
+import { Goals } from './goals/Goals'
 import { Habits } from './habits/Habits'
 import { Priorities } from './priorities/Priorities'
 import { BrandMark } from './BrandMark'
@@ -173,7 +174,7 @@ function App() {
               {error && <p className="alert" role="alert">{error}</p>}
               {status && <p className="notice" role="status">{status}</p>}
               {!settings && !error && <p role="status">Abriendo Xenon…</p>}
-              {settings && (page === 'inicio' || page === 'hoy') && <Dashboard name={settings.name} date={date.label} week={date.week} today={page === 'hoy'} agenda={<Agenda connection={oganesson} today={date.local} now={now.getTime()} />} priorities={<Priorities today={date.local} />} habits={<Habits today={date.local} />} />}
+              {settings && (page === 'inicio' || page === 'hoy') && <Dashboard name={settings.name} date={date.label} week={date.week} today={page === 'hoy'} agenda={<Agenda connection={oganesson} today={date.local} now={now.getTime()} />} priorities={<Priorities today={date.local} />} habits={<Habits today={date.local} />} goals={<Goals today={date.local} />} />}
               {settings && page === 'calendario' && (
                 <><header className="page-heading"><p className="date">{date.label} · Semana {date.week}</p><h1>Calendario</h1></header>
                   <Agenda connection={oganesson} today={date.local} now={now.getTime()} full /></>

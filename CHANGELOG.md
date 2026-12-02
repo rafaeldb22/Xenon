@@ -2,6 +2,9 @@
 
 ## En desarrollo — Panel de vida
 
+- Monograma de Xenon revisado con curvas geométricas, aro fino y una gama de violeta más contenida.
+- Objetivos numéricos, acumulativos, porcentuales, binarios y de ahorro con historial y comparación lineal opcional.
+
 - El emblema recupera el monograma curvo y el aro de la referencia con una versión mate y simplificada.
 - Hábitos diarios en Inicio y Hoy con registro semanal, historial visual de 20 semanas, rachas y cumplimiento mensual.
 

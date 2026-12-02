@@ -1,0 +1,50 @@
+import { expect, test } from '@playwright/test'
+
+test('crea un objetivo de ahorro, conserva céntimos y muestra el historial', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-07-02T08:30:00Z'))
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Omitir' }).click()
+  const goals = page.getByRole('region', { name: 'Objetivos del año' })
+  await goals.getByRole('button', { name: 'Nuevo objetivo' }).click()
+  await goals.getByLabel('Título del objetivo').fill('Colchón para imprevistos')
+  await goals.getByLabel('Tipo de objetivo').selectOption('savings')
+  await goals.getByLabel('Meta en euros').fill('99,99')
+  await goals.getByLabel('Comparar con un ritmo lineal').check()
+  await goals.getByRole('button', { name: 'Guardar objetivo' }).click()
+  await expect(goals.getByText('Previsto hoy:', { exact: false })).toBeVisible()
+
+  for (const amount of ['0,10', '0,20']) {
+    await goals.getByRole('button', { name: 'Registrar progreso' }).click()
+    await goals.getByLabel('Cantidad a añadir o restar').fill(amount)
+    await goals.getByRole('button', { name: 'Registrar', exact: true }).click()
+  }
+  await expect(goals.getByRole('progressbar')).toHaveAttribute('value', '30')
+  await goals.getByText('Historial de progreso', { exact: true }).click()
+  await expect(goals.getByText(/0,30\s*€/).last()).toBeVisible()
+  await page.reload()
+  await expect(goals.getByRole('progressbar')).toHaveAttribute('value', '30')
+
+  await goals.getByRole('button', { name: 'Editar Colchón para imprevistos' }).click()
+  await goals.getByLabel('Título del objetivo').fill('Fondo de emergencia')
+  await goals.getByRole('button', { name: 'Guardar objetivo' }).click()
+  await expect(goals.getByRole('progressbar', { name: 'Progreso de Fondo de emergencia' })).toHaveAttribute('value', '30')
+})
+
+test('permite completar y reabrir un objetivo binario sin ritmo lineal', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-07-02T08:30:00Z'))
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Omitir' }).click()
+  const goals = page.getByRole('region', { name: 'Objetivos del año' })
+  await goals.getByRole('button', { name: 'Nuevo objetivo' }).click()
+  await goals.getByLabel('Título del objetivo').fill('Enviar una propuesta')
+  await goals.getByLabel('Tipo de objetivo').selectOption('binary')
+  await expect(goals.getByLabel('Comparar con un ritmo lineal')).toHaveCount(0)
+  await goals.getByRole('button', { name: 'Guardar objetivo' }).click()
+  await goals.getByRole('button', { name: 'Marcar como completado' }).click()
+  await expect(goals.getByRole('progressbar')).toHaveAttribute('value', '100')
+  await expect(goals.locator('.goal-marker')).toHaveCount(0)
+  await goals.getByRole('button', { name: 'Marcar como pendiente' }).click()
+  await expect(goals.getByRole('progressbar')).toHaveAttribute('value', '0')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+})
