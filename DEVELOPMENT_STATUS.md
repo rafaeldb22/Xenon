@@ -61,7 +61,7 @@
 - La nueva sección Salud y la tarjeta Tu día en números registran sueño, pasos y agua por fecha de Madrid. Permiten definir objetivos opcionales y ajustar el agua por vasos de tamaño configurable.
 - El historial visual cubre las últimas 14 noches hasta la fecha consultada. La media solo utiliza noches registradas y distingue registros de cero de valores ausentes.
 - La migración 0013 añade el registro y las preferencias a SQLite. La vista web conserva su almacenamiento separado. Pasaron 24 pruebas Playwright en Edge. WebView2 comprobó la actualización v12 a v13 y la persistencia de sueño, pasos y agua tras reiniciar. Se regeneró el ejecutable release de Windows.
-- El próximo icono queda pendiente de elección entre propuestas abstractas sin letras. El icono distribuido sigue siendo el del último commit de identidad.
+- El usuario eligió Prisma, un símbolo abstracto sin letras sobre un cuadrado de esquinas redondeadas. Se aplica al icono de la interfaz y a los ejecutables de Windows.
 
 ## Siguiente tarea
 

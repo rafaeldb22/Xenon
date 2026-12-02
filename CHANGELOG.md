@@ -2,6 +2,8 @@
 
 ## En desarrollo — Panel de vida
 
+- Prisma es el nuevo icono de Xenon en la interfaz y en Windows.
+
 - Registro local de sueño, pasos y agua en Salud, Inicio y Hoy, con objetivos opcionales e historial de sueño de 14 noches.
 
 - Nuevo icono de Xenon de base cuadrada con esquinas redondeadas en la app y Windows.
